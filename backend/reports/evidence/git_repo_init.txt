@@ -1,0 +1,39 @@
+=== GIT CONFIG ===
+core.repositoryformatversion=0
+core.filemode=true
+core.bare=false
+core.logallrefupdates=true
+core.ignorecase=true
+core.precomposeunicode=true
+core.autocrlf=false
+=== CHECK IGNORE ===
+frontend/.gitignore:4:/node_modules	frontend/node_modules
+frontend/.gitignore:17:/.next/	frontend/.next
+frontend/.gitignore:34:.env*	frontend/.env.local
+.gitignore:1:__pycache__/	backend/__pycache__
+.gitignore:4:backend/.pytest_cache/	backend/.pytest_cache
+.gitignore:13:.DS_Store	.DS_Store
+frontend/.gitignore:35:!.env.example	frontend/.env.example
+=== MANIFEST CHECK ===
+Manifest OK: 161 files
+=== POST-COMMIT STATUS ===
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   backend/reports/evidence/git_repo_init.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+=== COMMIT LOG ===
+commit 2f7dcf813d2ad647f5ad889ec13fdb98d64833e5
+Author: Vaishakhi Palkar <vaishakhi856@gmail.com>
+Date:   Fri Dec 4 20:49:41 2026 +0530
+
+    Initial commit: ClimateCompass (backend + frontend + verified research artifacts)
+
+ 1559 files changed, 683720 insertions(+)
+=== TRACKED COUNT & GIT SIZE ===
+    1559
+ 40M	.git
+=== SENSITIVE / CACHE CHECK ===
+Clean: zero build/cache/secret files tracked

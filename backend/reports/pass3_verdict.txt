@@ -1,0 +1,39 @@
+========================================================================================================================
+CANONICAL PASS 3 VERDICT REPORT (DEDUPLICATED 5 FLAGSHIP FRONTS)
+Marked: CANONICAL
+========================================================================================================================
+
+TABLE 1: BEST DESIGN RANK PRESERVATION SUMMARY
+City         | Front  | Best O1 ID             | Base  | +1.5C  | +3.0C  | Best O2 ID             | Base  | +1.5C  | +3.0C  | Verdict
+--------------------------------------------------------------------------------------------------------------------------------------------
+Shimla       | 37     | P_Shimla_cand_000      | 1     | 4      | 4      | P_Shimla_cand_030      | 1     | 1      | 1      | O2_PRESERVED_O1_SHIFTED (O2 shift = 0, O1 max shift = 3)
+Jodhpur      | 26     | P_Jodhpur_cand_023     | 1     | 1      | 1      | P_Jodhpur_cand_023     | 1     | 1      | 1      | PERFECT_RANK_PRESERVED (Max rank shift = 0)
+New_Delhi    | 44     | P_New_Delhi_cand_008   | 1     | 12     | 28     | P_New_Delhi_cand_003   | 1     | 4      | 4      | BOTH_SHIFTED (O1 max shift = 27, O2 max shift = 3)
+Mumbai       | 14     | P_Mumbai_cand_040      | 1     | 1      | 2      | P_Mumbai_cand_028      | 1     | 1      | 1      | O2_PRESERVED_O1_SHIFTED (O2 shift = 0, O1 max shift = 1)
+Bengaluru    | 1      | P_Bengaluru_cand_001   | 1     | 1      | 1      | P_Bengaluru_cand_001   | 1     | 1      | 1      | PERFECT_RANK_PRESERVED (Max rank shift = 0)
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+TABLE 2: SPEARMAN RANK CORRELATIONS (RHO)
+City         | Front N  | rho(O1_ml, 1.5C)   | rho(O1_ml, 3.0C)   | rho(O2, 1.5C)    | rho(O2, 3.0C)    | Verdict
+-------------------------------------------------------------------------------------------------------------------
+Shimla       | 37       | 0.7524             | 0.5673             | 0.9886           | 0.9798           | LOW (min rho < 0.70)
+Jodhpur      | 26       | 0.9938             | 0.9906             | 0.9993           | 0.9993           | HIGH (min rho >= 0.95)
+New_Delhi    | 44       | 0.9062             | 0.3781             | 0.9964           | 0.9965           | LOW (min rho < 0.70)
+Mumbai       | 14       | 0.9956             | 0.9945             | 0.9417           | 0.9385           | STRONG (min rho >= 0.85)
+Bengaluru    | 1        | not testable       | not testable       | not testable     | not testable     | not testable (front size < 5)
+-------------------------------------------------------------------------------------------------------------------
+
+TABLE 3: REGRET ANALYSIS (O2 GAP TO O2-BEST)
+City         | Scenario   | O1_ml Regret (pp)  | O2 Gap to O2-Best (kWh/m2)   | O1_adapt Regret (pp)
+----------------------------------------------------------------------------------------------------
+Shimla       | plus1p5    | 0.14               | 0.00                         | 1.25                
+Shimla       | plus3p0    | 0.51               | 0.00                         | 1.95                
+Jodhpur      | plus1p5    | 0.00               | 0.00                         | 0.07                
+Jodhpur      | plus3p0    | 0.00               | 0.00                         | 0.16                
+New_Delhi    | plus1p5    | 0.43               | 0.08                         | 0.00                
+New_Delhi    | plus3p0    | 1.46               | 0.42                         | 0.00                
+Mumbai       | plus1p5    | 0.00               | 0.00                         | 0.00                
+Mumbai       | plus3p0    | 0.02               | 0.00                         | 0.02                
+Bengaluru    | plus1p5    | 0.00               | 0.00                         | 0.00                
+Bengaluru    | plus3p0    | 0.00               | 0.00                         | 0.00                
+----------------------------------------------------------------------------------------------------

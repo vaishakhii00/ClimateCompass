@@ -1,0 +1,87 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/.pytest_cache/
+.venv/
+venv/
+ENV/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+scratch/
+node_modules/
+.next/
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+*.tsbuildinfo
+
+# raw data: re-downloadable or licence-restricted
+backend/data/raw/*
+!backend/data/raw/weather_baseline_manifest.json
+backend/data/docs/
+
+# bulky generated output
+backend/data/simulations/
+backend/data/processed/archive/
+backend/data/processed/batch_check/
+backend/reports/*.log
+backend/data/processed/scaling/
+backend/data/processed/scaling_test*/
+backend/data/processed/pilot/
+backend/data/processed/smoke_test/
+backend/data/processed/batch_smoke/
+backend/data/processed/smoke_sim_new_idf/
+backend/data/processed/smoke_sim_rendered/
+backend/data/processed/sim_*/
+backend/data/processed/ver_*/
+backend/data/processed/temp_*/
+backend/data/processed/vent_check_test/
+backend/data/processed/quantify_ground_runs/
+backend/data/processed/pjodhpur004_reproduce/
+backend/data/processed/runs_baselines_sensitivity/
+backend/data/processed/runs_shimla_summary/
+backend/data/processed/runs_leh_summary/
+backend/data/processed/pilot_*/sim_*/
+backend/data/processed/pilot_*/verif_*/
+backend/data/processed/active_learning_*/round_*_sims/
+backend/data/processed/batch/*/*_sims/
+backend/data/processed/batch/*/stage_markers/
+backend/data/processed/flagship_2011_2025/*/pilot_sims/
+backend/data/processed/flagship_2011_2025/*/round_*_sims/
+backend/data/processed/flagship_2011_2025/*/baseline_sims/
+backend/data/processed/flagship_2011_2025/*/stage_markers/
+sim_*/
+ver_*/
+hourly_*.parquet
+archive_*.zip
+
+# parquet: ignore, then whitelist the small ones that are needed
+backend/data/processed/*.parquet
+!backend/data/processed/objectives.parquet
+!backend/data/processed/objectives_augmented.parquet
+!backend/data/processed/pareto_*.parquet
+!backend/data/processed/sim_runs.parquet
+
+# small tables
+!backend/data/processed/*.csv
+!backend/data/processed/*.json
+backend/data/processed/ice_materials_extracted.csv
+
+# models: only the champion
+backend/models/*
+!backend/models/champion_comfort_model.joblib
+
+# telemetry
+backend/reports/mem_trace*.csv
+backend/reports/batch_log*.csv
+backend/reports/batch_errors.log
+backend/reports/single_test_console.txt
+
+# ui evidence: keep only final-verification
+backend/reports/evidence/ui/*
+!backend/reports/evidence/ui/final-verification/

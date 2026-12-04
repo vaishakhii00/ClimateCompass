@@ -1,0 +1,302 @@
+
+> web@0.1.0 test
+> tsx --test tests/*.test.ts
+
+✔ cities.json contains all 30 Indian cities with valid coordinates and honest confidence tags (1.180208ms)
+✔ Navbar has 5 clean top-level links (Home, Design Studio, Climate Explorer, Materials, About) (0.357167ms)
+✔ Home page has Start survey + Explore the map hero, 3 steps, and omits 'Before you rely on this' (0.110042ms)
+✔ Materials page renders existing project materials without prices and includes unfilled cost note (0.158041ms)
+✔ Footer includes methodology/research links, computed copyright year, no contact placeholder, and estimates notice (0.252875ms)
+✔ Survey has 15 questions, progress bar, Back/Next controls, and thank-you result screen (0.31525ms)
+✔ Shelter3DViewer uses Three.js WebGL with OrbitControls, ResizeObserver, loading indicator, and fallback (0.255834ms)
+✔ IndiaClimateMap supports Data not available fallback and unique 25-city descriptions (0.209333ms)
+✔ Phase 2: CityCard renders zone SVG illustration, elevation, and aria-pressed (0.223542ms)
+✔ Phase 2: Glossary covers all 7 required terms (<= 2 sentences) and Tooltip supports tap/focus/Escape (13.784166ms)
+✔ Phase 2: LoadingCardState, ErrorEmptyState retry buttons, and Survey missing-answer check exist (0.31975ms)
+✔ Phase 3: Survey shows section names, radiogroup semantics, and hours/day unit badge (0.893833ms)
+✔ Phase 3: Design Studio groups sliders into 5 sections, places 3D above controls on mobile, and guards Reset/Load example (9.127875ms)
+✔ Phase 4: studio_utils handles localStorage (max 5 & blocked safety), summaries, recommended design, and URL validation (7.490792ms)
+✔ Cross-screen objective consistency: identical O1 and O2 for package designs across all 5 cities (2.956334ms)
+✔ Baselines R1 and R2 separation and integrity across all 5 cities (0.14525ms)
+✔ City applicability metrics are empirical and not hard-coded (0.159375ms)
+✔ DesignMetrics computes explicit non-mixed deltas vs R1 and R2 (0.348958ms)
+✔ CITIES_DATA accurately records 3 Low confidence cities and Home page omits 'Before you rely on this' (1.116542ms)
+✔ PDF specification states EnergyPlus 26.2.0 from PIPELINE_CONSTANTS (0.265042ms)
+✔ Step 4 cooling 'none' case renders '0 kWh/m²/yr (free-running: no HVAC)' on Step 5 (0.211917ms)
+✔ Jodhpur 'Balanced' package design ID is P_Jodhpur_052 across wizard, PDF specification, and Pareto knee point (3.384292ms)
+✔ Sampling bounds match src/sim/sampler.py exactly (0.560708ms)
+✔ Out-of-range query parameters are strictly clamped to lower bounds (0.120417ms)
+✔ Out-of-range query parameters are strictly clamped to upper bounds (0.057292ms)
+✔ Valid query parameters and fractional WWR are parsed accurately (0.045667ms)
+✔ Empty parameters fallback safely to DEFAULT_DESIGN (0.050125ms)
+✔ checkSampledRangeValidity correctly flags in-bounds and out-of-bounds states (0.079292ms)
+✔ findNearestVerifiedParetoDesign returns verified design across all 5 cities (0.187583ms)
+✔ Explain page source contains zero visible '$' strings in UI copy (0.444166ms)
+✔ Explain page uses plain text notation for Tr and Ta instead of LaTeX (12.086458ms)
+✔ Explain copy maintains neutral scientific tone with zero exclamation marks and no 'proves' (0.25175ms)
+✔ Rendered DOM snapshot of Explain page contains zero visible '$' characters (48.513208ms)
+✔ Waterfall additivity verification: contributions must sum to headline delta exactly (0.33425ms)
+✔ Static export honesty: unverified mock waterfall is absent and pipeline requirements are documented (0.494041ms)
+✔ Explain charts: DB II physiological features are sorted descending with correct names (0.17025ms)
+✔ Explain charts: surrogate feature importance covers all 5 cities across all 3 targets (0.443375ms)
+✔ Model Lab: clean tabs, no Phase N, no duplicate S1-S4 cards (12.037958ms)
+✔ Model Lab: leaderboard reads from models_leaderboard.json via stats.ts, formats CI with en-dash, and checks real margin (0.679792ms)
+✔ Model Lab: surrogate matrix threshold marked and real failing cells highlighted with icon+text (0.36175ms)
+✔ About: Mandatory Limitations is the first content section (0.198709ms)
+✔ About: Scenario Assumptions has A-001 · Title format with description below (0.136542ms)
+✔ About: Decision search filter works and reproduction commands have no && and OS venv paths (0.125208ms)
+✔ About: Two-column desktop layout with sticky TOC and single-column mobile (0.114125ms)
+✔ Phase 3 guard: Home page stats recompute from source JSON files and contain zero typed literals (8.232125ms)
+✔ Phase 3 guard: zone_source present on all 30 cities and all map cities exist in results_30_cities.json (0.28425ms)
+✔ Phase 3 guard: zero fabricated INR costs, DSR rates, monthly indoor curves, or warm/cool split ratios (20.3065ms)
+✔ Phase 3 guard: canonical Spearman rank correlations match phase4b across constants, cities.json, and metrics (5.146208ms)
+✔ Phase 3 guard: About page has Data sources section backed by existing files (0.911375ms)
+✔ Pareto selection: matches design strictly by pareto_id, never by array index (0.398667ms)
+✔ Formatters: roof and wall insulation thickness in mm = round(metres * 1000) (0.067584ms)
+✔ Formatters: glazing (WWR) as percentage with 0 decimals (0.048208ms)
+✔ Formatters: azimuth orientation with 0 decimals and 16-point compass label (0.064125ms)
+✔ Formatters: overhang to 2 decimals and ventilation to 1.0 ACH (0.076709ms)
+✔ Formatters: O1 and O2 verification error computation (verified - predicted) (0.07125ms)
+✔ Pareto verification dataset: exactly 100 designs and 10 verified per city across all 5 cities (0.121292ms)
+✔ India Map: Survey of India boundary, exact EPW coordinates, collision avoidance, and chip row (0.963917ms)
+✔ Command Palette: placeholder, fuzzy match on Jodhpur, Pareto, D-005, 'No matches', and focus (0.398292ms)
+✔ Wizard: Simple Mode definition, persistence, tooltip, and Hindi toggle gating (0.659041ms)
+✔ computeDelta should accurately calculate percentage improvements and absolute margins (0.313209ms)
+✔ Default design variables meet all locked decision physical bounds (0.078166ms)
+✔ All 5 Indian climate stations are properly configured with D-017 confidence tiers (0.098208ms)
+✔ Enforces physical zero-clipping rule (Decision D-017) on surrogate energy outputs (0.049792ms)
+✔ haversineDistanceKm calculates accurate geographic distances between Indian cities (0.370041ms)
+✔ estimateEnvelopeCost returns UNAVAILABLE without fabricated INR figures (0.074917ms)
+✔ computeComfortFitScore calculates deterministic score bounded between 10 and 98 (0.065666ms)
+✔ matchLocation accurately falls back and attaches nearest station notice for external cities (0.159875ms)
+✔ evaluateQuestionnaire returns 3 packages with weather-file outdoor temps and null unsimulated indoor curves (0.432166ms)
+✔ Bilingual dictionary covers all required v2 keys in both English and Hindi (0.059833ms)
+✔ Step 4 answer wiring: changing each question changes at least one output field (0.921ms)
+ℹ tests 70
+ℹ suites 0
+ℹ pass 70
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.047542
+
+> web@0.1.0 lint
+> eslint
+
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/about/page.tsx
+  29:3  warning  'ShieldCheck' is defined but never used   @typescript-eslint/no-unused-vars
+  30:3  warning  'ExternalLink' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/cities/page.tsx
+  25:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/cities/page.tsx:25:7
+  23 |     const c = searchParams?.get("city");
+  24 |     if (c && ALL_CITIES.some((item) => item.id === c)) {
+> 25 |       setSelectedCity(c);
+     |       ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  26 |     }
+  27 |   }, [searchParams]);
+  28 |  react-hooks/set-state-in-effect
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/evaluate/page.tsx
+  106:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/evaluate/page.tsx:106:5
+  104 |   // Sync debounced design whenever design changes
+  105 |   useEffect(() => {
+> 106 |     setIsCalculating(true);
+      |     ^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  107 |     if (debounceTimerRef.current) {
+  108 |       clearTimeout(debounceTimerRef.current);
+  109 |     }  react-hooks/set-state-in-effect
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/explain/page.tsx
+  33:9  warning  'shapData' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/materials/page.tsx
+  31:103  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/pareto/page.tsx
+   29:10  warning  'InfoTip' is defined but never used            @typescript-eslint/no-unused-vars
+  146:9   warning  's3Result' is assigned a value but never used  @typescript-eslint/no-unused-vars
+  179:38  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  211:36  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+  544:36  warning  Unexpected any. Specify a different type       @typescript-eslint/no-explicit-any
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/recommender/page.tsx
+   10:3   warning  'CheckCircle2' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              @typescript-eslint/no-unused-vars
+  107:27  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/recommender/page.tsx:107:27
+  105 |     try {
+  106 |       const saved = localStorage.getItem("comfort_simple_mode");
+> 107 |       if (saved !== null) setSimpleMode(saved === "true");
+      |                           ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  108 |     } catch {}
+  109 |   }, []);
+  110 |                                                                                                                      react-hooks/set-state-in-effect
+  165:7   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/recommender/page.tsx:165:7
+  163 |     if (!rec) return;
+  164 |     if (rec.id in CITIES_DATA) {
+> 165 |       setSelectedCity(rec.id as CityKey);
+      |       ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  166 |       setMatchedStationNote(null);
+  167 |     } else {
+  168 |       matchLocation(rec.name, rec.latitude, rec.longitude)                                                                                            react-hooks/set-state-in-effect
+  211:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/recommender/page.tsx:211:5
+  209 |
+  210 |   useEffect(() => {
+> 211 |     runEvaluation();
+      |     ^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  212 |   }, [runEvaluation]);
+  213 |
+  214 |   useEffect(() => {                                                                                                                                                                                                                        react-hooks/set-state-in-effect
+  215:44  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/app/recommender/page.tsx:215:44
+  213 |
+  214 |   useEffect(() => {
+> 215 |     if (answers.priority === "low energy") setActivePackageId("pkg_budget");
+      |                                            ^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  216 |     else if (answers.priority === "comfort") setActivePackageId("pkg_best_comfort");
+  217 |     else setActivePackageId("pkg_balanced");
+  218 |   }, [answers.priority]);  react-hooks/set-state-in-effect
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/components/common/PersistentDisclaimer.tsx
+  15:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/components/common/PersistentDisclaimer.tsx:15:9
+  13 |       const isDismissed = sessionStorage.getItem("simulation_banner_dismissed");
+  14 |       if (!isDismissed) {
+> 15 |         setDismissed(false);
+     |         ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  16 |       }
+  17 |     } catch {
+  18 |       setDismissed(false);  react-hooks/set-state-in-effect
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/components/layout/Footer.tsx
+  11:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/components/layout/Footer.tsx:11:5
+   9 |
+  10 |   useEffect(() => {
+> 11 |     setYear(new Date().getFullYear());
+     |     ^^^^^^^ Avoid calling setState() directly within an effect
+  12 |   }, []);
+  13 |
+  14 |   return (  react-hooks/set-state-in-effect
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/lib/api.ts
+   39:39  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+   56:38  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  117:38  warning  '_design' is defined but never used       @typescript-eslint/no-unused-vars
+  198:10  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  442:16  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  443:13  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/lib/data.ts
+  82:35  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/src/lib/metrics.ts
+  22:8  warning  'projectMetaJson' is defined but never used  @typescript-eslint/no-unused-vars
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/tests/no_hardcoded_stats.test.ts
+  9:23  warning  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+/Users/vaishakhi/Downloads/Comfort-home-main-2/frontend/tests/v2_recommender.test.ts
+  11:10  warning  'CITIES_DATA' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 28 problems (0 errors, 28 warnings)
+
+
+> web@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 12ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 281ms
+  Running TypeScript ...
+  Finished TypeScript in 1065ms ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/11) ...
+  Generating static pages using 9 workers (2/11) 
+  Generating static pages using 9 workers (5/11) 
+  Generating static pages using 9 workers (8/11) 
+✓ Generating static pages using 9 workers (11/11) in 186ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├ ○ /cities
+├ ○ /evaluate
+├ ○ /explain
+├ ○ /materials
+├ ○ /models
+├ ○ /pareto
+└ ○ /recommender
+
+
+○  (Static)  prerendered as static content
+

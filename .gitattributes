@@ -1,0 +1,3 @@
+# Enforce CRLF for precomputed export JSON files to preserve exact SHA-256 byte hashes
+backend/data/export/*.json text eol=crlf
+data/export/*.json text eol=crlf

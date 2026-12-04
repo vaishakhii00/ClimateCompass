@@ -1,0 +1,47 @@
+=== 1. ROUTE, SCREENSHOTS, HEADINGS & RESPONSIVE VIEWPORT CHECK ===
+  [desktop] /: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] header nav link count=5
+  [desktop] /cities: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /recommender: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /evaluate: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /materials: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /about: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /pareto: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /explain: overflow=False h1=1 skip=False unlabeled=0
+  [desktop] /models: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /cities: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /recommender: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /evaluate: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /materials: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /about: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /pareto: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /explain: overflow=False h1=1 skip=False unlabeled=0
+  [tablet] /models: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] nav drawer open/links/close OK
+  [mobile] /cities: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /recommender: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /evaluate: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /materials: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /about: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /pareto: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /explain: overflow=False h1=1 skip=False unlabeled=0
+  [mobile] /models: overflow=False h1=1 skip=False unlabeled=0
+
+=== 2. CLICKING ALL 30 CITIES ON MAP + SEARCH/DROPDOWN + TOOLTIP ===
+  SVG city markers rendered: 30
+  All 30 SVG city markers clicked & side card updated cleanly!
+  Glossary tooltip tap + Escape close OK!
+
+=== 3. 15-QUESTION SURVEY FLOW ===
+  Completed all 15 questions + Back/Next + Thank-you result screen!
+
+=== 4. DESIGN STUDIO & 3D MODEL CHECK ===
+  [desktop] Three.js 3D canvas box=564x338, layout + drag + zoom + reset OK
+  [mobile] Three.js 3D canvas box=322x268, layout + drag + zoom + reset OK
+
+=== 5. MATERIALS & DESIGN STUDIO FEATURES E2E ===
+  Materials filters + Invalid share URL + Load example + Save locally + Dirty confirm OK!
+
+ALL PLAYWRIGHT CHECKS PASSED!
