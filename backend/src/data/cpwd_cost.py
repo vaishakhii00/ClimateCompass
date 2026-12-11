@@ -18,14 +18,14 @@ from typing import Dict, Any, Tuple
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 CSV_PATH = os.path.join(REPO_ROOT, "data/processed/cpwd_dsr_rates.csv")
 
-# Standard reference single-zone shelter footprint parameters (fixed spec footprint)
-# Floor area: 30 m2 (e.g. 5m x 6m), wall height 3m.
-# Total roof area: 30 m2.
-# Total perimeter wall facade area: (5 + 6) * 2 * 3 = 66 m2.
+# Standard reference single-zone shelter footprint parameters (Decision D-030 canonical geometry)
+# Floor area: 20 m2 (5.0m x 4.0m), wall height 3.0m.
+# Total roof area: 20 m2.
+# Total perimeter wall facade area: (5 + 4) * 2 * 3 = 54 m2.
 DEFAULT_DIMENSIONS = {
-    "floor_area_m2": 30.0,
-    "roof_area_m2": 30.0,
-    "wall_facade_area_m2": 66.0,
+    "floor_area_m2": 20.0,
+    "roof_area_m2": 20.0,
+    "wall_facade_area_m2": 54.0,
     "window_height_m": 1.2
 }
 

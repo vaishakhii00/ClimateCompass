@@ -1,0 +1,76 @@
+=== PHASE 1 BACKEND VERIFICATION (SEED=42) ===
+
+[1] ENERGYPLUS_AVAILABILITY
+{
+  "available": false,
+  "executable": null,
+  "error": "EnergyPlus executable not found (checked ENERGYPLUS_EXE, PATH, /Applications/EnergyPlus-*/energyplus, and default 'C:\\EnergyPlusV26-2-0\\energyplus.exe')."
+}
+
+[2] CALCULATION_CONSISTENCY_FIXES
+batch_alpha_default_test_8760_adapt90_discomfort_pct=68.5388, trm_days=365
+cpwd_cost_DEFAULT_DIMENSIONS={'floor_area_m2': 20.0, 'roof_area_m2': 20.0, 'wall_facade_area_m2': 54.0, 'window_height_m': 1.2}
+rules_cold_dry_category=Cold, u_value_w_m2k=0.24, r_value_m2k_w=4.17
+
+[3] ML_COMFORT_VERIFICATION
+champion_model=Ablation_A3_OutdoorTemp (bundle model_name=Ablation_A3_OutdoorTemp)
+gkf_cv_macro_f1_mean=0.4733, folds=[0.4654, 0.4688, 0.4767, 0.4766, 0.4788]
+holdout_A_macro_f1=0.4741, holdout_B_macro_f1=0.4829, d012_mean_ab=0.4785, s1_pass=False
+sample_prediction_class=2 (1), probs=[0.0001, 0.0001, 0.9998]
+
+[4] SURROGATE_VALIDATION_20_SAMPLES (n=20, seed=42, source=pareto_verification_results.csv)
+O1_ml: MAE=1.1383, RMSE=1.5466, R2=0.9864
+O1_adapt: MAE=2.1718, RMSE=2.5847, R2=0.9694
+O2: MAE=4.5374, RMSE=5.3973, R2=0.9793
+
+[5] NSGA2_OPTIMIZATION_CHECK (seed=42, n_var=8, n_obj=2)
+pareto_front_count=29, first_F=[20.296, 151.8065], last_F=[20.5284, 143.7164]
+
+[6] BASELINE_VS_OPTIMIZED_COMPARISON (Jodhpur vs R2_Conventional)
+{
+  "city": "Jodhpur",
+  "baseline_name": "R2_Conventional",
+  "baseline_energy_kwh_m2_yr": 281.876,
+  "baseline_comfort_ml_pct": 76.427,
+  "baseline_comfort_adapt_pct": 49.895,
+  "baseline_cost_status": "UNAVAILABLE",
+  "optimized_id": "P_Jodhpur_093",
+  "optimized_selection_role": "Spread_4",
+  "optimized_is_verified": true,
+  "optimized_energy_kwh_m2_yr": 57.456,
+  "optimized_comfort_ml_pct": 40.662,
+  "optimized_comfort_adapt_pct": 18.809,
+  "optimized_cost_status": "UNAVAILABLE",
+  "comfort_guard": {
+    "passed": true,
+    "improves_ml_comfort": true,
+    "improves_adapt_comfort": true,
+    "improves_energy": true,
+    "flags": []
+  },
+  "deltas": {
+    "energy_savings_kwh_m2_yr": 224.419,
+    "energy_savings_pct": 79.616,
+    "comfort_improvement_pct_pts_ml": 35.765,
+    "comfort_improvement_pct_pts_adapt": 31.086,
+    "cost_delta_inr_mid": null
+  },
+  "lowest_energy_rejected_example": {
+    "pareto_id": "P_Jodhpur_002",
+    "comfort_guard": {
+      "passed": false,
+      "improves_ml_comfort": true,
+      "improves_adapt_comfort": false,
+      "improves_energy": true,
+      "flags": [
+        "Adaptive discomfort (82.83%) is not lower than baseline (49.89%)."
+      ]
+    }
+  }
+}
+
+[7] SIMULATION_ERROR_HANDLING
+bad_timeout -> status=BAD_INPUT, msg=Invalid timeout_sec=-5; must be > 0.
+missing_file -> status=MISSING_FILE, msg=Missing IDF file: '/var/folders/mv/qcj5yx8s541_1qbq_9h4jf8r0000gp/T/tmpee34nj7v/missing.idf'
+missing_bin -> status=ENERGYPLUS_NOT_INSTALLED, msg=EnergyPlus executable not found at '/nonexistent/energyplus'.
+timeout -> status=TIMEOUT, msg=Simulation timed out after 1s

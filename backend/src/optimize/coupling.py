@@ -99,6 +99,8 @@ def compute_valid_adaptive_hours_from_epw(epw_path: str) -> int:
     """
     Parses EPW dry bulb temperature and computes valid adaptive hours using canonical formula.
     """
+    if not epw_path or not os.path.isfile(epw_path):
+        raise FileNotFoundError(f"EPW weather file not found: {epw_path!r}")
     df = pd.read_csv(epw_path, skiprows=8, header=None)
     tout = df[6].values.astype(float)[:8760]
     return compute_valid_adaptive_hours_from_tout(tout)

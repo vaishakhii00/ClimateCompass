@@ -255,6 +255,7 @@ def evaluate_packages(req: QuestionnaireRequest):
         user_priority=req.priority,
         future_climate=req.future_climate
     )
+    results["comfort_model_note"] = "experimental, macro-F1 about 0.47"
     return results
 
 @app.post("/api/export-pdf-data")

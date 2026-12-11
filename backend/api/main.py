@@ -28,8 +28,9 @@ if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
 from api.config import DOCS_DIR
+from api.db import init_db
 from api.loader import get_store
-from api.routes import cities, comfort, packages, pareto, model_lab, export_pdf
+from api.routes import cities, comfort, packages, pareto, model_lab, export_pdf, finance, workspace
 
 # Configure logging without recording personal data
 logging.basicConfig(
@@ -53,6 +54,9 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.critical(f"FATAL: Application refusing to start due to integrity check failure: {e}")
         raise e
+
+    init_db()
+    logger.info("Workspace SQLite schema initialized.")
 
     # Export OpenAPI schema to docs/openapi.json on startup
     try:
@@ -114,6 +118,8 @@ v1_router.include_router(packages.router)
 v1_router.include_router(pareto.router)
 v1_router.include_router(model_lab.router)
 v1_router.include_router(export_pdf.router)
+v1_router.include_router(finance.router)
+v1_router.include_router(workspace.router)
 
 app.include_router(v1_router)
 
@@ -124,6 +130,8 @@ app.include_router(packages.router)
 app.include_router(pareto.router)
 app.include_router(model_lab.router)
 app.include_router(export_pdf.router)
+app.include_router(finance.router)
+app.include_router(workspace.router)
 
 @app.get("/health", tags=["System"])
 @app.get("/api/v1/health", tags=["System"])

@@ -26,6 +26,7 @@ def get_model_lab():
             "name": "ML Comfort Model vs Physical Adaptive 90% Baseline",
             "threshold": "ML macro-F1 must beat Adaptive 90% by >= 0.05 on group-held-out evaluation",
             "literal_result": "Champion Ablation_A3 achieved 0.4785 vs Adaptive 90% at 0.4939 (delta: -0.0154)",
+            "comfort_model_note": "experimental, macro-F1 about 0.47",
             "status": "FAIL",
             "evidence_file": "reports/evidence/phase2_models_output.txt"
         },
@@ -54,7 +55,7 @@ def get_model_lab():
 
     comfort_leaderboard = [
         {"model": "Adaptive 90% (Physical Baseline)", "macro_f1": 0.4939, "ci_95": "N/A (deterministic)", "rank": 1},
-        {"model": "Ablation_A3_OutdoorTemp (ML Champion)", "macro_f1": 0.4785, "ci_95": "[0.4705, 0.4862]", "rank": 2},
+        {"model": "Ablation_A3_OutdoorTemp (ML Champion)", "macro_f1": 0.4785, "ci_95": "[0.4705, 0.4862]", "rank": 2, "note": "experimental, macro-F1 about 0.47"},
         {"model": "XGBoost CC", "macro_f1": 0.4688, "ci_95": "[0.4608, 0.4764]", "rank": 3},
         {"model": "Random Forest", "macro_f1": 0.4651, "ci_95": "[0.4571, 0.4730]", "rank": 4},
         {"model": "Multi-Layer Perceptron (MLP)", "macro_f1": 0.4623, "ci_95": "[0.4542, 0.4701]", "rank": 5},
@@ -81,9 +82,14 @@ def get_model_lab():
 
     return ModelLabResponse(
         confidence_tier="High",
-        applicability={"verified_criteria_count": 4, "tracked_models_count": len(comfort_leaderboard)},
+        applicability={
+            "verified_criteria_count": 4,
+            "tracked_models_count": len(comfort_leaderboard),
+            "comfort_model_note": "experimental, macro-F1 about 0.47",
+        },
         verification_status="verified",
         limitations=[
+            "ML comfort model status: experimental, macro-F1 about 0.47 (did not beat physical Adaptive 90% in S1).",
             "All metrics trace to literal command outputs saved in reports/evidence/.",
             "S1 failure is prominently reported and led to dual-judge architecture (Decision D-013)."
         ],

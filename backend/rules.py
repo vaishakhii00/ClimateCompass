@@ -28,18 +28,40 @@ Rules Implemented:
     * Fixed or operable overhangs (chajjas) on the sun-facing side
 """
 
+import re
+from typing import Optional
+
+
+def _extract_numeric_u_value(u_value: str) -> Optional[float]:
+    match = re.search(r"U\s*[≈=~]\s*([0-9]+(?:\.[0-9]+)?)", u_value)
+    return float(match.group(1)) if match else None
+
+
+def _extract_sri_min(u_value: str) -> Optional[int]:
+    match = re.search(r"SRI\s*[>≥]\s*([0-9]+)", u_value)
+    return int(match.group(1)) if match else None
+
+
 def _create_material(name: str, reason: str, u_value: str, r_value: str, cost: str) -> dict:
     """
     Helper to construct a typed material specification dictionary.
     Cost must be one of 'Low', 'Med', 'High'.
+    Preserves legacy human-readable strings while adding typed U/R consistency (R = 1/U).
     """
     assert cost in ("Low", "Med", "High"), f"Invalid cost tier: {cost}"
+    u_num = _extract_numeric_u_value(u_value)
+    r_num = round(1.0 / u_num, 2) if (u_num is not None and u_num > 0) else None
+    sri_min = _extract_sri_min(u_value)
     return {
         "name": name,
         "reason": reason,
         "u_value": u_value,
         "r_value": r_value,
-        "cost": cost
+        "u_value_w_m2k": u_num,
+        "r_value_m2k_w": r_num,
+        "sri_min": sri_min,
+        "cost": cost,
+        "source_note": "Approximate unverified heuristic (rules.py)",
     }
 
 
@@ -67,12 +89,12 @@ def recommend(zone: str, season: str, lat: float, comfort_need: str) -> dict:
     polar_windward_wall = "North" if is_northern else "South"
 
     zone_norm = zone.strip().title()
-    if "Humid" in zone_norm:
+    if "Cold" in zone_norm:
+        category = "Cold"
+    elif "Humid" in zone_norm:
         category = "Hot-Humid"
     elif "Dry" in zone_norm:
         category = "Hot-Dry"
-    elif "Cold" in zone_norm:
-        category = "Cold"
     else:
         category = "Warm/Mixed"
 

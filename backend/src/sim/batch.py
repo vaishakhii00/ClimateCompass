@@ -31,30 +31,60 @@ CITIES_EPW = {
     "Shimla": "data/raw/India_Weather_Extracted/IND_HP_Shimla.420830_TMYx/IND_HP_Shimla.420830_TMYx.epw"
 }
 
-def compute_adaptive_metrics(hdf, alpha=0.7):
+def compute_adaptive_metrics(hdf, alpha=0.8):
     """
-    Computes percentage of hours outside ASHRAE 55 Adaptive 90% and 80% comfort bands.
+    Computes percentage of hours outside ASHRAE 55 Adaptive 90% and 80% comfort bands,
+    aligned with Decision D-019 (7-day exponential running mean, alpha=0.8, rounded 0.1 C,
+    and valid outdoor running-mean bounds [10.0, 33.5] C).
     """
+    from src.optimize.coupling import (
+        ADAPTIVE_TRM_MAX,
+        ADAPTIVE_TRM_MIN,
+        compute_running_mean_outdoor_temperature_db2,
+    )
+
     tout = hdf['t_out'].values
-    daily_tout = tout.reshape(365, 24).mean(axis=1)
-    
-    t_rm_daily = np.zeros(365)
-    t_rm_daily[0] = daily_tout[0]
-    for d in range(1, 365):
-        t_rm_daily[d] = (1.0 - alpha) * daily_tout[d-1] + alpha * t_rm_daily[d-1]
-        
-    t_rm_hourly = np.repeat(t_rm_daily, 24)
-    t_comf = 17.8 + 0.31 * t_rm_hourly
-    top = (hdf['ta'].values + hdf['tr'].values) / 2.0
-    
+    n_hours = len(tout)
+    if n_hours == 8760:
+        daily_tout = tout.reshape(365, 24).mean(axis=1)
+        t_rm_daily = compute_running_mean_outdoor_temperature_db2(daily_tout, alpha=alpha)
+    else:
+        n_days = n_hours // 24
+        daily_tout = tout[: n_days * 24].reshape(n_days, 24).mean(axis=1)
+        coeff = np.array([alpha**i for i in range(7)], dtype=np.float64)
+        coeff_sum = coeff.sum()
+        extended = np.concatenate([daily_tout[-min(7, n_days):], daily_tout])
+        pad = 7 - min(7, n_days)
+        if pad > 0:
+            extended = np.concatenate([np.repeat(daily_tout[0], pad), extended])
+        t_rm_daily = np.round(
+            [np.sum(coeff * extended[d:d + 7][::-1]) / coeff_sum for d in range(n_days)],
+            1,
+        )
+
+    t_rm_hourly = np.repeat(t_rm_daily, 24)[:n_hours]
+    valid_mask = (t_rm_hourly >= ADAPTIVE_TRM_MIN) & (t_rm_hourly <= ADAPTIVE_TRM_MAX)
+    if not np.any(valid_mask):
+        return {
+            "adapt90_discomfort_pct": float("nan"),
+            "adapt90_cold_pct": float("nan"),
+            "adapt90_hot_pct": float("nan"),
+            "adapt80_discomfort_pct": float("nan"),
+            "adapt80_cold_pct": float("nan"),
+            "adapt80_hot_pct": float("nan"),
+        }
+
+    t_comf = 17.8 + 0.31 * t_rm_hourly[valid_mask]
+    top = ((hdf['ta'].values + hdf['tr'].values) / 2.0)[valid_mask]
+
     # 90% band (+/- 2.5 C)
     cold_90 = top < (t_comf - 2.5)
     hot_90 = top > (t_comf + 2.5)
-    
+
     # 80% band (+/- 3.5 C)
     cold_80 = top < (t_comf - 3.5)
     hot_80 = top > (t_comf + 3.5)
-    
+
     return {
         "adapt90_discomfort_pct": float(np.mean(cold_90 | hot_90) * 100.0),
         "adapt90_cold_pct": float(np.mean(cold_90) * 100.0),

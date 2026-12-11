@@ -85,3 +85,6 @@ backend/reports/single_test_console.txt
 # ui evidence: keep only final-verification
 backend/reports/evidence/ui/*
 !backend/reports/evidence/ui/final-verification/
+
+# runtime sqlite workspace database
+backend/data/*.db

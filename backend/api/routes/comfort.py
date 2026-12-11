@@ -140,7 +140,8 @@ def evaluate_profile(req: ProfileEvaluationRequest):
         dual_judge={
             "ml_champion_o1": baseline_eval["dual_judges"]["O1_ml_champion_pct"],
             "adaptive_90_o1": baseline_eval["dual_judges"]["O1_adaptive_90_pct"],
-            "disagreement_pts": baseline_eval["dual_judges"]["judge_disagreement_pts"]
+            "disagreement_pts": baseline_eval["dual_judges"]["judge_disagreement_pts"],
+            "ml_comfort_model_note": "experimental, macro-F1 about 0.47",
         },
         explanation_en=baseline_eval["explanations"]["en"],
         explanation_hi=baseline_eval["explanations"]["hi"]
@@ -179,7 +180,8 @@ def evaluate_profile(req: ProfileEvaluationRequest):
             dual_judge={
                 "ml_champion_o1": fit_eval["dual_judges"]["O1_ml_champion_pct"],
                 "adaptive_90_o1": fit_eval["dual_judges"]["O1_adaptive_90_pct"],
-                "disagreement_pts": fit_eval["dual_judges"]["judge_disagreement_pts"]
+                "disagreement_pts": fit_eval["dual_judges"]["judge_disagreement_pts"],
+                "ml_comfort_model_note": "experimental, macro-F1 about 0.47",
             },
             explanation_en=fit_eval["explanations"]["en"],
             explanation_hi=fit_eval["explanations"]["hi"]
@@ -190,6 +192,7 @@ def evaluate_profile(req: ProfileEvaluationRequest):
         applicability={"db2_envelope_pct": meta["db2_envelope_pct"], "adaptive_validity": meta["adaptive_validity"]},
         verification_status="verified",
         limitations=[
+            "ML comfort model status: experimental, macro-F1 about 0.47 (did not beat Adaptive 90% in S1).",
             "Fit Score is an individualized alignment index (0-100) weighting occupied hours inside comfort preferences.",
             "Dual judges: ML Champion argmax classifier and physical ASHRAE 55 Adaptive 90% model.",
             "Locked baseline assumptions A-001..A-007 are preserved in simulation baselines."
