@@ -19,7 +19,7 @@ export function Preloader() {
 
     const t = setInterval(() => {
       if (done) return;
-      p = Math.min(90, p + (p < 70 ? 1.6 : 0.4));
+      p = Math.min(90, p + (p < 70 ? 1.5 : 0.6));
       setPct(p);
     }, 60);
 
@@ -44,7 +44,7 @@ export function Preloader() {
     };
 
     const onLoad = () => {
-      minTimer = setTimeout(finish, Math.max(0, 800 - (Date.now() - start)));
+      minTimer = setTimeout(finish, Math.max(0, 3000 - (Date.now() - start)));
     };
 
     const safetyTimer = setTimeout(finish, 8000);

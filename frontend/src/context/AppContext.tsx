@@ -14,6 +14,8 @@ import {
 import { B2B_TEXT, B2BDictionary } from "@/lib/b2b_i18n";
 import { checkBackendHealth } from "@/lib/api/client";
 import {
+  DEFAULT_BILLING,
+  DEFAULT_COMPANY,
   loadActiveRole,
   loadBillingState,
   loadCompanyBranding,
@@ -78,11 +80,11 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ExperienceMode>("beginner");
   const [language, setLanguageState] = useState<LanguageCode>("en");
-  const [company, setCompany] = useState<CompanyBranding>(() => loadCompanyBranding());
+  const [company, setCompany] = useState<CompanyBranding>(DEFAULT_COMPANY);
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [activeRole, setActiveRoleState] = useState<UserRole>("Admin");
-  const [billing, setBilling] = useState<BillingState>(() => loadBillingState());
+  const [billing, setBilling] = useState<BillingState>(DEFAULT_BILLING);
   const [apiHealth, setApiHealth] = useState<ApiHealthInfo>(DEFAULT_HEALTH);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);

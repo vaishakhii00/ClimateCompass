@@ -105,6 +105,6 @@ test("Preloader is mounted in layout.tsx with accessible status, slogan, and SVG
   assert.ok(preloaderSrc.includes('id="loader"') && preloaderSrc.includes("#0F6E56"), "Preloader must use #loader and teal #0F6E56");
   assert.ok(preloaderSrc.includes('role="status"') && preloaderSrc.includes('aria-live="polite"'));
   assert.ok(preloaderSrc.includes("Shelter") && preloaderSrc.includes("climate"));
-  assert.ok(preloaderSrc.includes("800") && preloaderSrc.includes("8000") && preloaderSrc.includes("400"));
+  assert.ok(preloaderSrc.includes("3000") && preloaderSrc.includes("8000") && preloaderSrc.includes("400"));
   assert.ok(cssSrc.includes("#1D9E75") && cssSrc.includes("prefers-reduced-motion:reduce"));
 });

@@ -169,7 +169,7 @@ export const PROJECT_TEMPLATES: Record<ProjectTemplateType, ProjectTemplatePrese
   },
 };
 
-const DEFAULT_COMPANY: CompanyBranding = {
+export const DEFAULT_COMPANY: CompanyBranding = {
   companyName: "TerraBuild Passive Studio",
   tagline: "Climate-Responsive Architecture & Advisory",
   gstinOrReg: "08AABCT1234F1Z5",
@@ -221,7 +221,7 @@ const DEFAULT_TEAM: TeamMember[] = [
   },
 ];
 
-const DEFAULT_BILLING: BillingState = {
+export const DEFAULT_BILLING: BillingState = {
   currentPlanId: "studio_pro",
   billingCycle: "annual",
   projectsUsed: 4,
