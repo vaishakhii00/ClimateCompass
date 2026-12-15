@@ -27,6 +27,10 @@ import {
   parseAndValidateShareUrl
 } from "@/lib/studio_utils";
 import { Shelter3DViewer } from "@/components/shelter/Shelter3DViewer";
+import { StudioB2BPanel } from "@/components/studio/StudioB2BPanel";
+import { useAppContext } from "@/context/AppContext";
+import { BuildingDimensions, EnvelopeExtras } from "@/types/b2b";
+import { PROJECT_TEMPLATES } from "@/lib/api/mock_b2b";
 import { Slider } from "@/components/ui/Slider";
 import { Badge } from "@/components/ui/Badge";
 import { InfoTip, GlossaryTip } from "@/components/ui/Tooltip";
@@ -93,6 +97,27 @@ function EvaluateContent() {
   const [saveNameInput, setSaveNameInput] = useState<string>("");
   const [saveFeedback, setSaveFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [compareTargetId, setCompareTargetId] = useState<string>("sample:standard_home");
+
+  // B2B Project & 3D Dimensions/Extras State
+  const { projects } = useAppContext();
+  const initialProjId = searchParams?.get("project") || null;
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(initialProjId);
+  const [dimensions, setDimensions] = useState<BuildingDimensions>({ ...PROJECT_TEMPLATES.shelter.dimensions });
+  const [extras, setExtras] = useState<EnvelopeExtras>({ ...PROJECT_TEMPLATES.shelter.extras });
+
+  useEffect(() => {
+    if (!activeProjectId) return;
+    const found = projects.find((p) => p.id === activeProjectId);
+    if (!found) return;
+    const timer = setTimeout(() => {
+      setSelectedCity(found.city);
+      setDesign({ ...found.design });
+      setSavedBaseline({ ...found.baselineDesign });
+      setDimensions({ ...found.dimensions });
+      setExtras({ ...found.extras });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [activeProjectId, projects]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -624,7 +649,7 @@ function EvaluateContent() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* 1st in DOM (Top on Mobile, Top-Right on Desktop): Responsive 3D Canvas */}
         <div className="lg:col-start-7 lg:col-span-6 lg:row-start-1">
-          <Shelter3DViewer design={design} />
+          <Shelter3DViewer design={design} dimensions={dimensions} extras={extras} />
         </div>
 
         {/* 2nd in DOM (Below 3D on Mobile, Left Column on Desktop): 5 Grouped Feature Sections */}
@@ -1224,6 +1249,19 @@ function EvaluateContent() {
           )}
         </div>
       </section>
+
+      <StudioB2BPanel
+        selectedCity={selectedCity}
+        design={design}
+        prediction={prediction}
+        dimensions={dimensions}
+        extras={extras}
+        activeProjectId={activeProjectId}
+        onChangeProjectId={setActiveProjectId}
+        onChangeDimensions={setDimensions}
+        onChangeExtras={setExtras}
+        onApplyDesign={(next) => setDesign(next)}
+      />
 
       {/* Side-by-Side Comparison Modal with Nearest Verified Pareto Design */}
       {showCompareModal && nearestPareto && (

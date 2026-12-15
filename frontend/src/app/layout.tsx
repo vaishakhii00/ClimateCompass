@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Source_Serif_4, IBM_Plex_Sans, IBM_Plex_Sans_Devanagari, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { PersistentDisclaimer } from "@/components/common/PersistentDisclaimer";
+import { AppProvider } from "@/context/AppContext";
+import { AppShell } from "@/components/layout/AppShell";
+import { Preloader } from "@/components/common/Preloader";
 
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
@@ -86,12 +86,10 @@ export default function RootLayout({
         />
       </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col antialiased selection:bg-[var(--primary)] selection:text-[var(--primary-contrast)] relative bg-[var(--bg)] text-[var(--ink)] transition-colors duration-200">
-        <PersistentDisclaimer />
-        <Navbar />
-        <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-6 pb-12 relative z-10">
-          {children}
-        </main>
-        <Footer />
+        <Preloader />
+        <AppProvider>
+          <AppShell>{children}</AppShell>
+        </AppProvider>
       </body>
     </html>
   );
