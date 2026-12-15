@@ -221,6 +221,8 @@ function EvaluateContent() {
   const applyResetToDefault = () => {
     setDesign(DEFAULT_DESIGN);
     setSavedBaseline(DEFAULT_DESIGN);
+    setDimensions({ ...PROJECT_TEMPLATES.shelter.dimensions });
+    setExtras({ ...PROJECT_TEMPLATES.shelter.extras });
     setUrlIssues([]);
     setShowExampleMenu(false);
     router.replace(`/evaluate?city=${selectedCity}`);

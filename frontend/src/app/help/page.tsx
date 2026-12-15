@@ -4,53 +4,57 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Compass, BookOpen, HelpCircle, PlayCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 
+import { useAppContext } from "@/context/AppContext";
+
 const TOUR_STEPS = [
   {
     step: 1,
-    title: "Create a Project from a Typology Template",
+    title: "Start a project for your city",
     route: "/projects",
-    detail: "Start in Projects with House, Apartment, School, Clinic, or Shelter templates that pre-fill dimensions and passive parameters.",
+    detail: "Pick a House, Apartment, School, Clinic, or Shelter template so room sizes and passive defaults are pre-filled for you.",
   },
   {
     step: 2,
-    title: "Explore 3D Sun Path & Envelope Controls",
+    title: "Explore 3D sunlight & materials",
     route: "/evaluate",
-    detail: "Orbit the 3D building, drag solar time & season to see live overhang shadows, pick materials, and compare variants.",
+    detail: "Rotate the 3D building, drag sun time & season to watch shade fall over windows, test wall and roof materials, and save options.",
   },
   {
     step: 3,
-    title: "Run the 15-Question Occupant Survey",
+    title: "Match comfort to your city",
     route: "/recommender",
-    detail: "Match any Indian location to its nearest weather station and compute a personalized Comfort Fit Score (0–100).",
+    detail: "Answer a short 15-question comfort check for any Indian city to get a clear Comfort Fit Score out of 100.",
   },
   {
     step: 4,
-    title: "Deliver Branded Reports & Client Share Links",
+    title: "Share a clean client report",
     route: "/reports",
-    detail: "Compare Budget, Balanced, and Best-comfort packages, inspect SHAP material drivers, export PDF, and copy a read-only client link.",
+    detail: "Compare Budget, Balanced, and Best-comfort options side by side, download a branded PDF, or copy a share link for your client.",
   },
 ];
 
 const FAQS = [
   {
     q: "Why does ClimateCompass show Low or Medium confidence for Indian cities?",
-    a: "Under Decision D-017, Medium confidence requires both strong agreement between our ML model and ASHRAE 55 Adaptive 90% (Spearman rs >= 0.8) AND >= 80% valid adaptive hours. Mumbai and Bengaluru meet Medium; cities with winter heating or extreme monsoon/desert mismatch are transparently tagged Low.",
+    a: "Medium confidence means our comfort model strongly agrees with ASHRAE adaptive comfort standards across at least 80% of hours (such as in Mumbai and Bengaluru). Cities with extreme winter heating or wide desert/monsoon swings are transparently marked Low so you know when extra local checks help. See About & Methodology for technical validation.",
   },
   {
-    q: "Why are CPWD DSR construction costs marked 'unpopulated' by default?",
-    a: "Under Decision D-025, ClimateCompass never fabricates INR figures when official CPWD Delhi Schedule of Rates cells are still null in backend/data/costs/dsr_rates.json. In Reports, you can toggle the Demo ROI Preview switch to inspect mocked payback layouts.",
+    q: "Why are CPWD construction cost estimates marked 'unpopulated' by default?",
+    a: "ClimateCompass never invents construction costs when verified city rate tables are not yet loaded. In Reports, you can toggle the preview switch to inspect sample payback layouts with your team before final pricing.",
   },
   {
     q: "Does changing dimensions in Design Studio re-run EnergyPlus live?",
-    a: "No. Person 1's FastAPI backend is strictly read-only on 161 precomputed SHA-256 artifacts (Decision D-021). Building dimensions update the 3D geometry and area scaling immediately, while per-m² O1/O2 estimates come from XGBoost surrogates trained on the 20 m² EnergyPlus shelter.",
+    a: "No. Your 3D building size, floor area, and window shading update immediately using fast pre-verified simulation curves, so you do not have to wait for a heavy desktop run after every click. Technical model notes are available on the About page.",
   },
   {
     q: "How do Beginner Mode and Expert Mode differ?",
-    a: "Beginner Mode simplifies metrics into plain-language comfort and savings summaries. Expert Mode reveals technical values such as surrogate R², Spearman rank correlations, U-values, SHGC, and API endpoint mappings.",
+    a: "Beginner Mode simplifies metrics into plain-language comfort and savings summaries. Expert Mode reveals technical values such as U-values, solar heat gain (SHGC), and statistical accuracy scores.",
   },
 ];
 
 export default function HelpPage() {
+  const { language } = useAppContext();
+  const hi = language === "hi";
   const [activeTourIndex, setActiveTourIndex] = useState(0);
   const [faqQuery, setFaqQuery] = useState("");
 
@@ -66,9 +70,13 @@ export default function HelpPage() {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Help Centre &amp; Tutorials</h1>
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+          {hi ? "सहायता केंद्र और गाइड" : "Help & Quick Guides"}
+        </h1>
         <p className="text-sm text-[var(--ink-2)]">
-          Interactive product tour, step-by-step workflows, and answers on climate confidence &amp; CPWD DSR rules.
+          {hi
+            ? "चरण-दर-चरण टूर, आसान डिज़ाइन सलाह और सामान्य सवालों के जवाब।"
+            : "Step-by-step walkthroughs, plain answers on city confidence, and guides for your team."}
         </p>
       </div>
 

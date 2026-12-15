@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { Suspense, useMemo } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
@@ -9,7 +9,7 @@ import { getProjectByShareToken } from "@/lib/api/mock_b2b";
 import { ReportDashboardView } from "@/components/reports/ReportDashboardView";
 import { LoadingCardState } from "@/components/common/StateFeedback";
 
-export default function PublicShareReportPage() {
+function ShareReportContent() {
   const params = useParams<{ token: string }>();
   const { projects, company, hydrated } = useAppContext();
 
@@ -38,5 +38,13 @@ export default function PublicShareReportPage() {
 
       <ReportDashboardView project={project} company={company} isPublicClientView />
     </div>
+  );
+}
+
+export default function PublicShareReportPage() {
+  return (
+    <Suspense fallback={<LoadingCardState message="Loading client report..." />}>
+      <ShareReportContent />
+    </Suspense>
   );
 }

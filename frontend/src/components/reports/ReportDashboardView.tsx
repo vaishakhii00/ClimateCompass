@@ -51,15 +51,16 @@ export function ReportDashboardView({
   company,
   isPublicClientView = false,
 }: ReportDashboardViewProps) {
-  const { mode } = useAppContext();
+  const { mode, language } = useAppContext();
+  const hi = language === "hi";
 
   const [evalRes, setEvalRes] = useState<EvaluationPackagesResponse | null>(null);
   const [dataSource, setDataSource] = useState<string>("loading");
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedPkgKey, setSelectedPkgKey] = useState<"budget" | "balanced" | "best_comfort">("balanced");
-  const [includeDemoRoi, setIncludeDemoRoi] = useState<boolean>(false);
-  const [includeDemoIndoor, setIncludeDemoIndoor] = useState<boolean>(false);
+  const [showPreviewEstimates, setShowPreviewEstimates] = useState<boolean>(false);
+  const [showAdvancedDetails, setShowAdvancedDetails] = useState<boolean>(false);
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
   const [pdfBusy, setPdfBusy] = useState<boolean>(false);
 
@@ -87,7 +88,13 @@ export function ReportDashboardView({
       setEvalRes(res.data);
       setDataSource(res.source);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load report packages");
+      setError(
+        err instanceof Error
+          ? err.message
+          : hi
+            ? "हम इस समय रिपोर्ट लोड नहीं कर सके। कृपया पुनः प्रयास करें।"
+            : "We couldn't load your report just now. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -107,8 +114,8 @@ export function ReportDashboardView({
 
   const monthlySeries = useMemo(() => {
     if (!activePkg) return [];
-    return buildMonthlyChartSeries(project.city, activePkg, includeDemoIndoor);
-  }, [project.city, activePkg, includeDemoIndoor]);
+    return buildMonthlyChartSeries(project.city, activePkg, showPreviewEstimates);
+  }, [project.city, activePkg, showPreviewEstimates]);
 
   const materialRows = useMemo(() => {
     if (!activePkg) return [];
@@ -117,30 +124,30 @@ export function ReportDashboardView({
       activePkg,
       project.dimensions,
       baselines.r2.energy_kwh_per_m2_yr,
-      includeDemoRoi
+      showPreviewEstimates
     );
-  }, [project.city, activePkg, project.dimensions, baselines.r2.energy_kwh_per_m2_yr, includeDemoRoi]);
+  }, [project.city, activePkg, project.dimensions, baselines.r2.energy_kwh_per_m2_yr, showPreviewEstimates]);
 
   const comparisonBarData = useMemo(() => {
     if (!evalRes) return [];
     return [
       {
-        name: "R1 Lightweight",
+        name: "Light House",
         discomfortPct: baselines.r1.discomfort_ml_pct,
         energyKwh: baselines.r1.energy_kwh_per_m2_yr,
       },
       {
-        name: "R2 Conventional",
+        name: "Brick House",
         discomfortPct: baselines.r2.discomfort_ml_pct,
         energyKwh: baselines.r2.energy_kwh_per_m2_yr,
       },
       {
-        name: "Budget (Min O2)",
+        name: "Budget",
         discomfortPct: evalRes.packages.budget.discomfort_pct,
         energyKwh: evalRes.packages.budget.annual_energy_kwh_per_m2,
       },
       {
-        name: "Balanced (Knee)",
+        name: "Balanced",
         discomfortPct: evalRes.packages.balanced.discomfort_pct,
         energyKwh: evalRes.packages.balanced.annual_energy_kwh_per_m2,
       },
@@ -152,13 +159,30 @@ export function ReportDashboardView({
     ];
   }, [evalRes, baselines]);
 
-  const handleCopyShareLink = () => {
+  const handleCopyShareLink = async () => {
     if (typeof window === "undefined") return;
     const url = `${window.location.origin}/share/${encodeURIComponent(project.shareToken)}`;
-    navigator.clipboard?.writeText(url).then(() => {
-      setCopiedShare(true);
-      setTimeout(() => setCopiedShare(false), 2000);
-    });
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      }
+    } catch {
+      // Fallback when browser blocks Clipboard API
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch {
+        // Silent ignore if OS clipboard is unavailable
+      }
+      document.body.removeChild(ta);
+    }
+    setCopiedShare(true);
+    setTimeout(() => setCopiedShare(false), 2000);
   };
 
   const handleExportPdf = async () => {
@@ -198,14 +222,22 @@ export function ReportDashboardView({
   };
 
   if (loading) {
-    return <LoadingCardState message="Compiling climate report and passive packages..." />;
+    return (
+      <LoadingCardState
+        message={
+          hi
+            ? "आपके भवन के लिए आराम और ऊर्जा रिपोर्ट तैयार की जा रही है..."
+            : "Preparing comfort and energy savings for your building..."
+        }
+      />
+    );
   }
 
   if (error || !evalRes || !activePkg) {
     return (
       <ErrorEmptyState
-        title="Could not load report data"
-        message={error || "Evaluation packages unavailable."}
+        title={hi ? "रिपोर्ट अभी नहीं खुल सकी" : "We couldn't load this report"}
+        message={error || (hi ? "बचत विकल्प अभी उपलब्ध नहीं हैं। पुनः प्रयास करें।" : "Savings options aren't ready right now. Try reloading.")}
         onRetry={loadReportData}
       />
     );
@@ -215,7 +247,7 @@ export function ReportDashboardView({
     activePkg,
     baselines.r2.energy_kwh_per_m2_yr,
     project.dimensions,
-    includeDemoRoi
+    showPreviewEstimates
   );
 
   return (
@@ -263,14 +295,22 @@ export function ReportDashboardView({
                 className="min-h-[40px] px-3.5 py-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--primary)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 {copiedShare ? <Check className="w-4 h-4 text-[var(--good)]" /> : <Share2 className="w-4 h-4 text-[var(--primary)]" />}
-                <span>{copiedShare ? "Share Link Copied" : "Copy Client Share Link"}</span>
+                <span>
+                  {copiedShare
+                    ? hi
+                      ? "लिंक कॉपी हो गया"
+                      : "Share link copied"
+                    : hi
+                      ? "क्लाइंट को लिंक भेजें"
+                      : "Share link with client"}
+                </span>
               </button>
 
               <Link
                 href={`/share/${encodeURIComponent(project.shareToken)}`}
                 className="min-h-[40px] px-3.5 py-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--primary)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
-                <span>Preview Client View</span>
+                <span>{hi ? "क्लाइंट व्यू देखें" : "Preview client view"}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
             </>
@@ -283,12 +323,20 @@ export function ReportDashboardView({
             className="min-h-[40px] px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm hover:opacity-90 disabled:opacity-60"
           >
             <Download className="w-4 h-4" />
-            <span>{pdfBusy ? "Generating PDF..." : "Export PDF Report"}</span>
+            <span>
+              {pdfBusy
+                ? hi
+                  ? "PDF तैयार हो रही है..."
+                  : "Preparing PDF..."
+                : hi
+                  ? "PDF रिपोर्ट डाउनलोड करें"
+                  : "Download PDF report"}
+            </span>
           </button>
         </div>
       </header>
 
-      {/* Honest Data-Quality & Demo Preview Toggles */}
+      {/* Confidence & Preview Estimate Toggle */}
       <div className="p-4 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
         <div className="flex items-start gap-2.5 text-[var(--ink-2)]">
           {project.confidence === "Medium" ? (
@@ -297,41 +345,49 @@ export function ReportDashboardView({
             <AlertTriangle className="w-4 h-4 text-[var(--warn)] shrink-0 mt-0.5" />
           )}
           <span>
-            <strong>Confidence ({project.confidence}):</strong> {evalRes.confidence_reason} Source: <code>{dataSource}</code>.
+            <strong>Confidence ({project.confidence}):</strong> {evalRes.confidence_reason}
           </span>
         </div>
 
         {!isPublicClientView && (
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeDemoIndoor}
-                onChange={(e) => setIncludeDemoIndoor(e.target.checked)}
-              />
-              <span>Preview indicative monthly indoor curves (Mock TODO)</span>
-            </label>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeDemoRoi}
-                onChange={(e) => setIncludeDemoRoi(e.target.checked)}
-              />
-              <span>Preview indicative ROI &amp; DSR rates (Mock TODO)</span>
-            </label>
-          </div>
+          <label className="inline-flex items-center gap-2 cursor-pointer shrink-0 font-medium text-[var(--ink)]">
+            <input
+              type="checkbox"
+              checked={showPreviewEstimates}
+              onChange={(e) => setShowPreviewEstimates(e.target.checked)}
+            />
+            <span>
+              {hi
+                ? "अनुमानित लागत और मासिक तापमान पूर्वावलोकन दिखाएं"
+                : "Show rough cost & monthly indoor preview"}
+            </span>
+          </label>
         )}
       </div>
 
       {/* 3 Packages Selector (Budget, Balanced, Best-comfort) */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-[var(--ink)]">Recommended Passive Packages</h2>
+        <h2 className="text-base font-semibold text-[var(--ink)]">
+          {hi ? "आपके शहर के लिए 3 सुझाए गए विकल्प" : "Three Design Options for Your City"}
+        </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {(
             [
-              { key: "budget", label: "Budget (Lowest Energy)", pkg: evalRes.packages.budget },
-              { key: "balanced", label: "Balanced (Knee Point)", pkg: evalRes.packages.balanced },
-              { key: "best_comfort", label: "Best-comfort (Lowest Discomfort)", pkg: evalRes.packages.best_comfort },
+              {
+                key: "budget",
+                label: hi ? "Budget (सबसे कम बिजली बिल)" : "Budget (Lowest running cost)",
+                pkg: evalRes.packages.budget,
+              },
+              {
+                key: "balanced",
+                label: hi ? "Balanced (कीमत और आराम का सही मेल)" : "Balanced (Best everyday mix)",
+                pkg: evalRes.packages.balanced,
+              },
+              {
+                key: "best_comfort",
+                label: hi ? "Best-comfort (सबसे ज़्यादा ठंडक)" : "Best-comfort (Coolest indoors)",
+                pkg: evalRes.packages.best_comfort,
+              },
             ] as const
           ).map(({ key, label, pkg }) => {
             const active = selectedPkgKey === key;
@@ -339,7 +395,7 @@ export function ReportDashboardView({
               pkg,
               baselines.r2.energy_kwh_per_m2_yr,
               project.dimensions,
-              includeDemoRoi
+              showPreviewEstimates
             );
             return (
               <button
@@ -362,11 +418,15 @@ export function ReportDashboardView({
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <p className="text-[11px] text-[var(--ink-2)]">Discomfort Hours</p>
+                    <p className="text-[11px] text-[var(--ink-2)]">
+                      {hi ? "असहज समय" : "Too hot or cold"}
+                    </p>
                     <p className="text-base font-bold text-[var(--ink)] tabular-nums">{pkg.discomfort_pct}%</p>
                   </div>
                   <div>
-                    <p className="text-[11px] text-[var(--ink-2)]">HVAC Demand</p>
+                    <p className="text-[11px] text-[var(--ink-2)]">
+                      {hi ? "AC / हीटिंग ज़रूरत" : "Cooling need"}
+                    </p>
                     <p className="text-base font-bold text-[var(--ink)] tabular-nums">{pkg.annual_energy_kwh_per_m2} kWh/m²</p>
                   </div>
                 </div>
@@ -375,13 +435,13 @@ export function ReportDashboardView({
                   {cardRoi.status === "DEMO_ESTIMATE" ? (
                     <>
                       <p className="font-semibold text-[var(--ink)]">
-                        Est. Capex (Mock DSR): INR {cardRoi.capexMinInr?.toLocaleString("en-IN")} – {cardRoi.capexMaxInr?.toLocaleString("en-IN")}
+                        {hi ? "अनुमानित अतिरिक्त खर्च:" : "Estimated upgrade cost:"} INR {cardRoi.capexMinInr?.toLocaleString("en-IN")} – {cardRoi.capexMaxInr?.toLocaleString("en-IN")}
                       </p>
-                      <p>Est. Payback: ~{cardRoi.paybackYears} yrs</p>
+                      <p>{hi ? `अनुमानित वसूली: ~${cardRoi.paybackYears} साल` : `Estimated payback: ~${cardRoi.paybackYears} yrs`}</p>
                     </>
                   ) : (
                     <p className="text-[var(--warn)] font-medium">
-                      Cost &amp; ROI: Unpopulated in CPWD DSR (D-025)
+                      {hi ? "लागत अनुमान: स्थानीय दरें जोड़ी जा रही हैं" : "Cost estimate: Pending local city rates"}
                     </p>
                   )}
                 </div>
@@ -394,21 +454,29 @@ export function ReportDashboardView({
       {/* Top KPI Summary Cards for Selected Package */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]">
-          <p className="text-xs text-[var(--ink-2)]">Comfort Fit Score</p>
+          <p className="text-xs text-[var(--ink-2)]">{hi ? "आराम स्कोर" : "Comfort Fit Score"}</p>
           <p className="text-2xl font-bold text-[var(--primary)] tabular-nums">{activePkg.comfort_fit_score} / 100</p>
-          <p className="text-[11px] text-[var(--ink-2)]">+{activePkg.comfort_gain_vs_baseline_pts} pp vs R2 baseline</p>
+          <p className="text-[11px] text-[var(--ink-2)]">
+            {hi
+              ? `साधारण ईंट के घर से +${activePkg.comfort_gain_vs_baseline_pts} अंक बेहतर`
+              : `+${activePkg.comfort_gain_vs_baseline_pts} pts better than a standard brick house`}
+          </p>
         </div>
 
         <div className="p-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]">
-          <p className="text-xs text-[var(--ink-2)]">Annual Discomfort Hours</p>
+          <p className="text-xs text-[var(--ink-2)]">{hi ? "सालाना असहज घंटे" : "Uncomfortable Hours / Year"}</p>
           <p className="text-2xl font-bold text-[var(--ink)] tabular-nums">
             {(activePkg.annual_discomfort_hours ?? Math.round((activePkg.discomfort_pct / 100) * 8760)).toLocaleString("en-US")} h
           </p>
-          <p className="text-[11px] text-[var(--ink-2)]">of {(activePkg.hours_scored ?? 8760).toLocaleString("en-US")} hrs/yr</p>
+          <p className="text-[11px] text-[var(--ink-2)]">
+            {hi
+              ? `${(activePkg.hours_scored ?? 8760).toLocaleString("en-US")} घंटों में से`
+              : `out of ${(activePkg.hours_scored ?? 8760).toLocaleString("en-US")} hours`}
+          </p>
         </div>
 
         <div className="p-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]">
-          <p className="text-xs text-[var(--ink-2)]">HVAC Energy Reduction</p>
+          <p className="text-xs text-[var(--ink-2)]">{hi ? "कूलिंग बिजली की बचत" : "Cooling Electricity Saved"}</p>
           <p className="text-2xl font-bold text-[var(--good)] tabular-nums">{activePkg.energy_reduction_pct}%</p>
           <p className="text-[11px] text-[var(--ink-2)]">
             {activePkg.annual_energy_kwh_per_m2} vs {baselines.r2.energy_kwh_per_m2_yr.toFixed(1)} kWh/m²/yr
@@ -416,14 +484,18 @@ export function ReportDashboardView({
         </div>
 
         <div className="p-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)]">
-          <p className="text-xs text-[var(--ink-2)]">ROI &amp; Payback</p>
+          <p className="text-xs text-[var(--ink-2)]">{hi ? "लागत वसूली (पेबैक)" : "Estimated Payback"}</p>
           <p className="text-2xl font-bold text-[var(--ink)] tabular-nums">
-            {roiInfo.paybackYears ? `${roiInfo.paybackYears} yrs` : "N/A"}
+            {roiInfo.paybackYears ? `${roiInfo.paybackYears} yrs` : hi ? "उपलब्ध नहीं" : "Pending"}
           </p>
           <p className="text-[11px] text-[var(--ink-2)]">
             {roiInfo.annualElectricitySavingsInr
-              ? `~INR ${roiInfo.annualElectricitySavingsInr.toLocaleString("en-IN")}/yr saved (Mock)`
-              : "Awaiting CPWD DSR rates"}
+              ? hi
+                ? `~INR ${roiInfo.annualElectricitySavingsInr.toLocaleString("en-IN")}/साल बिजली बचत`
+                : `~INR ${roiInfo.annualElectricitySavingsInr.toLocaleString("en-IN")}/yr electricity saved (preview)`
+              : hi
+                ? "स्थानीय CPWD दरों की प्रतीक्षा है"
+                : "Needs local city construction rates"}
           </p>
         </div>
       </div>
@@ -437,9 +509,9 @@ export function ReportDashboardView({
               Monthly Outdoor &amp; Indoor Temperature Profile (°C)
             </h3>
             <p className="text-xs text-[var(--ink-2)]">
-              {includeDemoIndoor
-                ? "EPW outdoor mean (°C) with indicative mocked indoor curves (// TODO: Person 1 hourly EnergyPlus export)."
-                : "Verified EPW outdoor dry-bulb means (°C). Enable indicative indoor preview above for mocked indoor curves."}
+              {showPreviewEstimates
+                ? "Monthly outdoor climate (°C) with rough estimated indoor trends."
+                : "Monthly outdoor temperatures (°C) for your city."}
             </p>
           </div>
           <div className="h-[280px] w-full">
@@ -450,11 +522,11 @@ export function ReportDashboardView({
                 <YAxis tick={{ fontSize: 12 }} unit="°C" />
                 <RechartsTooltip />
                 <Legend />
-                <Line type="monotone" dataKey="outdoorTa" name="Outdoor EPW (°C)" stroke="#0369A1" strokeWidth={2} />
-                {includeDemoIndoor && (
+                <Line type="monotone" dataKey="outdoorTa" name="Outdoor (°C)" stroke="#0369A1" strokeWidth={2} />
+                {showPreviewEstimates && (
                   <>
-                    <Line type="monotone" dataKey="baselineIndoorEst" name="Baseline Indoor (Mock)" stroke="#C2410C" strokeDasharray="4 4" strokeWidth={2} />
-                    <Line type="monotone" dataKey="optimizedIndoorEst" name="Optimized Indoor (Mock)" stroke="#15803D" strokeWidth={2.5} />
+                    <Line type="monotone" dataKey="baselineIndoorEst" name="Standard home (est.)" stroke="#C2410C" strokeDasharray="4 4" strokeWidth={2} />
+                    <Line type="monotone" dataKey="optimizedIndoorEst" name="Improved home (est.)" stroke="#15803D" strokeWidth={2.5} />
                   </>
                 )}
               </LineChart>
@@ -466,10 +538,12 @@ export function ReportDashboardView({
         <div className="p-5 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] space-y-3">
           <div>
             <h3 className="text-sm font-semibold text-[var(--ink)]">
-              Baseline (R1 / R2) vs. Optimized Packages
+              {hi ? "साधारण घर बनाम आपके सुझाए गए विकल्प" : "Standard House vs. Recommended Options"}
             </h3>
             <p className="text-xs text-[var(--ink-2)]">
-              Lower discomfort (%) and lower energy (kWh/m²/yr) indicate stronger passive performance.
+              {hi
+                ? "कम बार का मतलब कम गर्मी और कम बिजली बिल है।"
+                : "Shorter bars mean fewer hot hours and lower electricity bills."}
             </p>
           </div>
           <div className="h-[280px] w-full">
@@ -494,25 +568,39 @@ export function ReportDashboardView({
           <div>
             <h3 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[var(--primary)]" />
-              <span>Material-Wise Contribution to Savings &amp; Cost</span>
+              <span>{hi ? "हर सामग्री से कितनी बचत होती है" : "What Saves Energy in Your Building"}</span>
             </h3>
             <p className="text-xs text-[var(--ink-2)]">
-              Relative impact shares computed from <code>shap_summary.json</code> for {project.city}.
+              {hi
+                ? `${project.city} के मौसम में हर सुधार का योगदान।`
+                : `How much each upgrade helps keep your building comfortable in ${project.city}.`}
             </p>
           </div>
-          {mode === "expert" && (
-            <span className="text-[11px] font-mono text-[var(--ink-2)]">Pareto ID: {activePkg.pareto_id}</span>
+          {(mode === "expert" || showAdvancedDetails) && (
+            <button
+              type="button"
+              onClick={() => setShowAdvancedDetails((v) => !v)}
+              className="text-[11px] font-semibold text-[var(--link)] hover:underline"
+            >
+              {showAdvancedDetails ? "Hide technical details" : "Show technical details"}
+            </button>
           )}
         </div>
+
+        {(mode === "expert" || showAdvancedDetails) && (
+          <p className="text-[11px] text-[var(--ink-2)]">
+            Design ID: <code>{activePkg.pareto_id}</code> · Data source: <code>{dataSource}</code>
+          </p>
+        )}
 
         <div className="overflow-x-auto rounded-[8px] border border-[var(--line)]">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[var(--surface-2)] border-b border-[var(--line)] text-[var(--ink-2)]">
-                <th className="py-2.5 px-3 font-semibold">Envelope Material / Measure</th>
-                <th className="py-2.5 px-3 font-semibold text-right">SHAP Share</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Est. Energy Share</th>
-                <th className="py-2.5 px-3 font-semibold text-right">Cost Estimate</th>
+                <th className="py-2.5 px-3 font-semibold">{hi ? "सामग्री / सुधार" : "Building Upgrade"}</th>
+                <th className="py-2.5 px-3 font-semibold text-right">{hi ? "असर का हिस्सा" : "Impact Share"}</th>
+                <th className="py-2.5 px-3 font-semibold text-right">{hi ? "अनुमानित बिजली बचत" : "Energy Saved"}</th>
+                <th className="py-2.5 px-3 font-semibold text-right">{hi ? "अनुमानित लागत" : "Estimated Cost"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--line)]">
@@ -543,18 +631,20 @@ export function ReportDashboardView({
       <section className="p-5 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] space-y-4 print:hidden">
         <h3 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2">
           <MessageSquare className="w-4 h-4 text-[var(--primary)]" />
-          <span>Report Satisfaction &amp; Client Feedback</span>
+          <span>{hi ? "क्या यह रिपोर्ट मददगार रही?" : "Was this report helpful for your team?"}</span>
         </h3>
 
         {feedbackSent ? (
           <div role="status" className="p-4 rounded-[8px] border border-[var(--good)]/30 bg-[var(--good)]/10 text-xs text-[var(--ink)]">
-            Thank you! Feedback recorded ({rating}/5 stars, NPS {nps}/10).
+            {hi
+              ? `धन्यवाद। आपकी प्रतिक्रिया सहेज ली गई है (${rating}/5, स्कोर ${nps}/10)।`
+              : `Thank you. We saved your feedback (${rating}/5 stars, score ${nps}/10).`}
           </div>
         ) : (
           <form onSubmit={handleSendFeedback} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div className="space-y-1">
               <label className="text-xs font-semibold text-[var(--ink)]">
-                Report Clarity Rating (1–5)
+                {hi ? "रिपोर्ट कितनी स्पष्ट थी? (1–5)" : "How clear was this report? (1–5)"}
               </label>
               <div className="flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((n) => (
@@ -576,7 +666,7 @@ export function ReportDashboardView({
 
             <div className="space-y-1">
               <label htmlFor="nps-slider" className="text-xs font-semibold text-[var(--ink)]">
-                How likely are you to recommend this report? (NPS: {nps}/10)
+                {hi ? `क्या आप इसे किसी सहकर्मी को सुझाएंगे? (${nps}/10)` : `How likely are you to recommend ClimateCompass? (${nps}/10)`}
               </label>
               <input
                 id="nps-slider"
@@ -594,14 +684,14 @@ export function ReportDashboardView({
                 type="text"
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Optional client or reviewer comment..."
+                placeholder={hi ? "अपना सुझाव या टिप्पणी लिखें (वैकल्पिक)" : "Share any thoughts or questions (optional)"}
                 className="flex-1 min-h-[38px] px-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] text-xs text-[var(--ink)]"
               />
               <button
                 type="submit"
                 className="px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold"
               >
-                Submit
+                {hi ? "प्रतिक्रिया भेजें" : "Send feedback"}
               </button>
             </div>
           </form>

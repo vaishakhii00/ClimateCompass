@@ -23,7 +23,8 @@ const ROLE_PERMISSIONS: Array<{
 ];
 
 export default function TeamPage() {
-  const { team, updateTeam, activeRole, setActiveRole } = useAppContext();
+  const { team, updateTeam, activeRole, setActiveRole, language } = useAppContext();
+  const hi = language === "hi";
 
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
@@ -38,15 +39,23 @@ export default function TeamPage() {
     e.preventDefault();
     if (!isAdmin) return;
     if (inviteName.trim().length < 2) {
-      setErrorMsg("Enter the teammate's full name.");
+      setErrorMsg(
+        hi ? "कृपया अपने सहकर्मी का पूरा नाम लिखें।" : "Please enter your teammate's name (at least 2 letters)."
+      );
       return;
     }
-    if (!inviteEmail.includes("@")) {
-      setErrorMsg("Enter a valid email address.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteEmail.trim())) {
+      setErrorMsg(
+        hi
+          ? "यह ईमेल पता सही नहीं लग रहा। कृपया टाइपिंग जांचकर दोबारा कोशिश करें।"
+          : "That email doesn't look right. Check for typos and try again."
+      );
       return;
     }
     if (team.some((m) => m.email.toLowerCase() === inviteEmail.trim().toLowerCase())) {
-      setErrorMsg("A member with this email already exists.");
+      setErrorMsg(
+        hi ? "इस ईमेल वाले सदस्य आपकी टीम में पहले से हैं।" : "Someone with that email is already on your team."
+      );
       return;
     }
     setErrorMsg(null);
@@ -62,17 +71,25 @@ export default function TeamPage() {
     updateTeam([...team, created]);
     setInviteName("");
     setInviteEmail("");
-    setStatusMsg(`Invitation sent to ${created.email} (${created.role}). // TODO: Wire to Person 1 email/auth service.`);
+    setStatusMsg(
+      hi
+        ? `${created.email} के लिए न्योता सहेज लिया गया (${created.role})। ईमेल भेजना जल्द शुरू होगा।`
+        : `Saved an invite for ${created.email} (${created.role}). Automatic invite emails are coming soon.`
+    );
   };
 
   const handleRoleChange = (id: string, nextRole: UserRole) => {
     if (!isAdmin) return;
     updateTeam(team.map((m) => (m.id === id ? { ...m, role: nextRole } : m)));
-    setStatusMsg(`Updated member role to ${nextRole}.`);
+    setStatusMsg(hi ? `भूमिका बदलकर ${nextRole} कर दी गई।` : `Updated role to ${nextRole}.`);
   };
 
   const handleResendInvite = (email: string) => {
-    setStatusMsg(`Resent invitation email to ${email} (mocked stub).`);
+    setStatusMsg(
+      hi
+        ? `${email} के लिए रिमाइंडर सहेज लिया गया। ईमेल डिलीवरी जल्द शुरू होगी।`
+        : `Queued a fresh invite for ${email}. Email delivery is coming soon.`
+    );
   };
 
   const confirmRemove = () => {
@@ -80,22 +97,30 @@ export default function TeamPage() {
     const removed = team.find((m) => m.id === removeTargetId);
     updateTeam(team.filter((m) => m.id !== removeTargetId));
     setRemoveTargetId(null);
-    setStatusMsg(`Removed ${removed?.name || "member"} from workspace.`);
+    setStatusMsg(
+      hi
+        ? `${removed?.name || "सदस्य"} को कार्यक्षेत्र से हटाया गया।`
+        : `Removed ${removed?.name || "member"} from your workspace.`
+    );
   };
 
   return (
     <div className="space-y-8 pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Team &amp; Access Roles</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+            {hi ? "आपकी टीम और अनुमतियां" : "Your Team & Access"}
+          </h1>
           <p className="text-sm text-[var(--ink-2)]">
-            Invite architects, engineers, and clients, and preview role-based permissions.
+            {hi
+              ? "आर्किटेक्ट, इंजीनियर और क्लाइंट को जोड़ें और तय करें कि कौन बदलाव कर सकता है।"
+              : "Invite architects, engineers, and clients, and choose who can edit designs or view reports."}
           </p>
         </div>
 
         <div className="flex items-center gap-2 p-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface)] text-xs">
           <label htmlFor="active-role-preview" className="font-semibold text-[var(--ink-2)]">
-            Preview as Role:
+            {hi ? "भूमिका जांचें:" : "Preview view as:"}
           </label>
           <select
             id="active-role-preview"
@@ -127,12 +152,16 @@ export default function TeamPage() {
       <section className="p-5 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] space-y-4">
         <h2 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2">
           <UserPlus className="w-4 h-4 text-[var(--primary)]" />
-          <span>Invite Team Member or Client</span>
+          <span>{hi ? "सहकर्मी या क्लाइंट को जोड़ें" : "Add a teammate or client"}</span>
         </h2>
 
         {!isAdmin && (
           <p className="text-xs text-[var(--warn)]">
-            Switch preview role to <strong>Admin</strong> to invite, change roles, or remove members.
+            {hi ? (
+              <>नए सदस्य जोड़ने या भूमिका बदलने के लिए ऊपर से <strong>Admin</strong> चुनें।</>
+            ) : (
+              <>Switch the preview role above to <strong>Admin</strong> to invite people or change access.</>
+            )}
           </p>
         )}
 
@@ -143,9 +172,9 @@ export default function TeamPage() {
           </div>
         )}
 
-        <form onSubmit={handleInvite} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <form noValidate onSubmit={handleInvite} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <label className="space-y-1 text-xs">
-            <span className="font-semibold">Full Name</span>
+            <span className="font-semibold">{hi ? "पूरा नाम" : "Full name"}</span>
             <input
               type="text"
               value={inviteName}
@@ -156,7 +185,7 @@ export default function TeamPage() {
             />
           </label>
           <label className="space-y-1 text-xs">
-            <span className="font-semibold">Email Address</span>
+            <span className="font-semibold">{hi ? "ईमेल पता" : "Work email"}</span>
             <input
               type="email"
               value={inviteEmail}
@@ -167,7 +196,7 @@ export default function TeamPage() {
             />
           </label>
           <label className="space-y-1 text-xs">
-            <span className="font-semibold">Role</span>
+            <span className="font-semibold">{hi ? "भूमिका" : "Access level"}</span>
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value as UserRole)}
@@ -185,7 +214,7 @@ export default function TeamPage() {
             disabled={!isAdmin}
             className="min-h-[38px] px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold disabled:opacity-50"
           >
-            Send Invite
+            {hi ? "न्योता भेजें" : "Invite member"}
           </button>
         </form>
       </section>

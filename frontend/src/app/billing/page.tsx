@@ -52,15 +52,16 @@ const PLANS: Array<{
     pdfLimit: 1000,
     features: [
       "200+ projects & multi-studio workspaces",
-      "Dedicated Person 1 FastAPI & EnergyPlus batch sync",
-      "Custom CPWD / state SOR rate schedule integration",
-      "Priority engineering onboarding & SLA",
+      "Custom cloud simulation sync for multi-city teams",
+      "Custom CPWD / state construction rate tables",
+      "Priority onboarding & team support",
     ],
   },
 ];
 
 export default function BillingPage() {
-  const { billing, updateBilling, projects, team, activeRole } = useAppContext();
+  const { billing, updateBilling, projects, team, activeRole, language } = useAppContext();
+  const hi = language === "hi";
   const [checkoutPlan, setCheckoutPlan] = useState<(typeof PLANS)[number] | null>(null);
   const [gateway, setGateway] = useState<"Razorpay (Stub)" | "Stripe (Stub)">("Razorpay (Stub)");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -86,7 +87,11 @@ export default function BillingPage() {
       pdfExportsLimit: checkoutPlan.pdfLimit,
       invoices: [newInvoice, ...billing.invoices],
     });
-    setStatusMsg(`Switched workspace plan to ${checkoutPlan.name} via ${gateway}. // TODO: Connect live webhook.`);
+    setStatusMsg(
+      hi
+        ? `आपकी योजना बदलकर ${checkoutPlan.name} कर दी गई (${gateway})। ऑनलाइन पेमेंट जल्द शुरू होगा।`
+        : `Switched your workspace to ${checkoutPlan.name} (${gateway} preview). Live billing is coming soon.`
+    );
     setCheckoutPlan(null);
   };
 
@@ -97,13 +102,17 @@ export default function BillingPage() {
     <div className="space-y-8 pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">Subscription &amp; Billing</h1>
+          <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+            {hi ? "प्लान और बिलिंग" : "Plan & Billing"}
+          </h1>
           <p className="text-sm text-[var(--ink-2)]">
-            Compare plans, monitor workspace quotas, and preview Razorpay/Stripe checkout stubs.
+            {hi
+              ? "अपने कार्यक्षेत्र की सीमाएं देखें, प्लान तुलना करें और इनवॉइस डाउनलोड करें।"
+              : "See how much of your plan you've used, compare tiers, and review past invoices."}
           </p>
         </div>
         <span className="px-3 py-1 rounded-full border border-[var(--warn)]/40 bg-[var(--warn)]/10 text-xs font-semibold text-[var(--warn)]">
-          Demo Payment Stub (// TODO: Person 1 Billing API)
+          {hi ? "प्रीव्यू मोड · पेमेंट जल्द चालू होगा" : "Preview mode · Live payments coming soon"}
         </span>
       </div>
 
@@ -259,7 +268,7 @@ export default function BillingPage() {
 
           <p className="text-[11px] text-[var(--ink-2)] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[var(--warn)] shrink-0" />
-            <span>No real charge occurs in demo mode (`// TODO(Person-1-API)`).</span>
+            <span>Preview only — no real payment or charge occurs yet.</span>
           </p>
 
           <div className="flex justify-end gap-2 pt-2">

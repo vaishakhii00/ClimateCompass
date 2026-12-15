@@ -10,17 +10,10 @@ import {
   Layers,
   AlertCircle,
   CheckCircle2,
-  RefreshCw,
-  Code2,
 } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { CityKey, DesignVariables, PredictionResult } from "@/types";
 import { BuildingDimensions, DesignVariant, EnvelopeExtras } from "@/types/b2b";
-import {
-  CONTROL_API_MAP,
-  fetchCityComfortNormsWithApi,
-  fetchParetoWithApi,
-} from "@/lib/api/client";
 import { predictDesignObjectives } from "@/lib/surrogate";
 import materialsJson from "@/data/materials.json";
 import { Dialog } from "@/components/ui/Dialog";
@@ -64,13 +57,6 @@ export function StudioB2BPanel({
   const [matSearch, setMatSearch] = useState("");
   const [variantName, setVariantName] = useState("");
   const [variantMsg, setVariantMsg] = useState<string | null>(null);
-  const [apiProbeState, setApiProbeState] = useState<{
-    loading: boolean;
-    source: string | null;
-    message: string | null;
-    error: string | null;
-  }>({ loading: false, source: null, message: null, error: null });
-  const [showApiMap, setShowApiMap] = useState(false);
 
   const canEdit = activeRole === "Admin" || activeRole === "Designer";
 
@@ -98,23 +84,23 @@ export function StudioB2BPanel({
   const validateAndSetDim = (field: keyof BuildingDimensions, rawVal: number) => {
     const next = { ...dimensions, [field]: rawVal };
     if (Number.isNaN(rawVal)) {
-      setDimError("Enter a valid numeric dimension.");
+      setDimError("Enter a number for building size.");
       return;
     }
     if (next.length_m < 3 || next.length_m > 50) {
-      setDimError("Building length must be between 3 m and 50 m.");
+      setDimError("Length needs to be between 3 m and 50 m.");
       return;
     }
     if (next.width_m < 3 || next.width_m > 40) {
-      setDimError("Building width must be between 3 m and 40 m.");
+      setDimError("Width needs to be between 3 m and 40 m.");
       return;
     }
     if (next.floor_height_m < 2.4 || next.floor_height_m > 4.5) {
-      setDimError("Floor-to-floor height must be between 2.4 m and 4.5 m.");
+      setDimError("Floor height needs to be between 2.4 m and 4.5 m.");
       return;
     }
     if (next.floors < 1 || next.floors > 12) {
-      setDimError("Number of floors must be between 1 and 12.");
+      setDimError("Number of floors needs to be between 1 and 12.");
       return;
     }
     setDimError(null);
@@ -150,13 +136,13 @@ export function StudioB2BPanel({
     onChangeExtras(nextExtras);
     onApplyDesign(nextDesign);
     setMatPickerOpen(false);
-    setVariantMsg(`Applied material "${matId}" properties to Design Studio.`);
+    setVariantMsg("Material settings applied to your design.");
   };
 
   const handleSaveVariantToProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeProject) return;
-    const label = variantName.trim() || `Variant ${activeProject.variants.length + 1}`;
+    const label = variantName.trim() || `Option ${activeProject.variants.length + 1}`;
     const now = new Date().toISOString();
     const newVar: DesignVariant = {
       id: `var-${Date.now()}`,
@@ -189,7 +175,7 @@ export function StudioB2BPanel({
                 versionNumber: nextRevNum,
                 savedAt: now,
                 savedBy: team[0]?.name || "Studio Designer",
-                summary: `Saved studio variant "${label}"`,
+                summary: `Saved design option "${label}"`,
                 design: { ...design },
                 dimensions: { ...dimensions },
                 extras: { ...extras },
@@ -201,7 +187,7 @@ export function StudioB2BPanel({
                 id: `act-${Date.now()}`,
                 actor: team[0]?.name || "Studio Designer",
                 role: activeRole,
-                action: `Saved variant "${label}" (O1=${prediction.O1_ml}%, O2=${prediction.O2})`,
+                action: `Saved "${label}"`,
                 timestamp: now,
               },
               ...p.activity,
@@ -211,39 +197,13 @@ export function StudioB2BPanel({
     );
     updateProjects(updated);
     setVariantName("");
-    setVariantMsg(`Saved "${label}" to project "${activeProject.name}" (v${nextRevNum}).`);
+    setVariantMsg(`Saved "${label}" to ${activeProject.name}.`);
   };
 
   const handleResetToProjectBaseline = () => {
     if (!activeProject) return;
     onApplyDesign({ ...activeProject.baselineDesign });
-    setVariantMsg(`Reset sliders to "${activeProject.name}" baseline.`);
-  };
-
-  const handleSyncWithPerson1Api = async () => {
-    setApiProbeState({ loading: true, source: null, message: null, error: null });
-    try {
-      const [paretoRes, normsRes] = await Promise.all([
-        fetchParetoWithApi(selectedCity, false),
-        fetchCityComfortNormsWithApi(selectedCity),
-      ]);
-      const isLive = paretoRes.source === "live-api" && normsRes.source === "live-api";
-      setApiProbeState({
-        loading: false,
-        source: isLive ? "live-api" : "offline-fallback",
-        message: isLive
-          ? `Synced ${paretoRes.data.length} Pareto designs & norms from Person 1 FastAPI (${paretoRes.latencyMs} ms).`
-          : `Person 1 API offline (${paretoRes.warning || "unreachable"}) — using verified precomputed local fallback (${paretoRes.data.length} designs).`,
-        error: null,
-      });
-    } catch (err) {
-      setApiProbeState({
-        loading: false,
-        source: "offline-fallback",
-        message: null,
-        error: err instanceof Error ? err.message : "Failed to query Person 1 API",
-      });
-    }
+    setVariantMsg(`Restored ${activeProject.name} to its starting baseline.`);
   };
 
   const totalAreaM2 = Math.round(dimensions.length_m * dimensions.width_m * dimensions.floors * 10) / 10;
@@ -254,15 +214,14 @@ export function StudioB2BPanel({
 
   return (
     <section className="space-y-5 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      {/* Top Row: Project Binding + API Sync + Material Picker */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[var(--line)]">
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-[var(--ink)] flex items-center gap-2">
             <Building2 className="w-4 h-4 text-[var(--primary)]" aria-hidden="true" />
-            <span>B2B Studio Controls: Dimensions, Materials, Sun Path &amp; Variants</span>
+            <span>Building Size, Materials &amp; Sun Controls</span>
           </h2>
           <p className="text-xs text-[var(--ink-2)]">
-            Bind edits to a client project, customize floor plan &amp; louvres, and verify Person 1 API mappings.
+            Adjust room size, pick real building materials, check sun shadows, and save options to a project.
           </p>
         </div>
 
@@ -270,10 +229,10 @@ export function StudioB2BPanel({
           <select
             value={activeProjectId || ""}
             onChange={(e) => onChangeProjectId(e.target.value || null)}
-            aria-label="Bind to B2B project"
+            aria-label="Choose a project"
             className="min-h-[38px] px-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] text-xs font-medium text-[var(--ink)]"
           >
-            <option value="">Standalone Sandbox (no project)</option>
+            <option value="">Quick sandbox (unsaved)</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 Project: {p.name}
@@ -287,17 +246,7 @@ export function StudioB2BPanel({
             className="min-h-[38px] px-3 py-1.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--primary)] text-xs font-semibold text-[var(--ink)] inline-flex items-center gap-1.5"
           >
             <Search className="w-3.5 h-3.5 text-[var(--primary)]" />
-            <span>Search Materials</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSyncWithPerson1Api}
-            disabled={apiProbeState.loading}
-            className="min-h-[38px] px-3 py-1.5 rounded-[8px] bg-[var(--primary)]/10 border border-[var(--primary)]/30 text-xs font-semibold text-[var(--primary)] inline-flex items-center gap-1.5"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${apiProbeState.loading ? "animate-spin" : ""}`} />
-            <span>{apiProbeState.loading ? "Syncing..." : "Sync Person 1 API"}</span>
+            <span>Browse Materials</span>
           </button>
         </div>
       </div>
@@ -314,28 +263,12 @@ export function StudioB2BPanel({
         </div>
       )}
 
-      {apiProbeState.message && (
-        <div role="status" className="p-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] text-xs text-[var(--ink)]">
-          {apiProbeState.message}
-        </div>
-      )}
-
-      {apiProbeState.error && (
-        <div role="alert" className="p-3 rounded-[8px] border border-[var(--bad)]/40 bg-[var(--bad)]/10 text-xs text-[var(--bad)] flex items-center justify-between gap-2">
-          <span>{apiProbeState.error}</span>
-          <button type="button" onClick={handleSyncWithPerson1Api} className="font-semibold underline">
-            Retry
-          </button>
-        </div>
-      )}
-
-      {/* Grid: Dimensions + Envelope Customization + Sun Path */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* 1. Dimensions with Validation */}
+        {/* 1. Dimensions */}
         <div className="p-4 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)]/40 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-              Building Dimensions
+              Building Size
             </h3>
             <span className="text-xs font-semibold text-[var(--ink)] tabular-nums">{totalAreaM2} m²</span>
           </div>
@@ -400,22 +333,23 @@ export function StudioB2BPanel({
 
           {!isCanonical20m2 && (
             <p className="text-[11px] text-[var(--warn)] leading-snug">
-              {/* TODO(Person-1-API): Live custom-geometry EnergyPlus API */}
-              3D geometry &amp; BOM area scale to {totalAreaM2} m², while surrogate O1/O2 per-m² baselines are calibrated on the 20 m² EnergyPlus shelter.
+              Your 3D preview scales to {totalAreaM2} m², while comfort estimates still use our 20 m² test house.
             </p>
           )}
         </div>
 
-        {/* 2. Roof, Floor, Glazing & Louvre Assemblies */}
+        {/* 2. Assemblies & Louvres */}
         <div className="p-4 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)]/40 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
-              Assemblies &amp; Louvres
+              Roof, Floor &amp; Shades
             </h3>
-            <div className="flex items-center gap-1">
-              <GlossaryTip termKey="uValue" label="U-value" />
-              <GlossaryTip termKey="shgc" label="SHGC" />
-            </div>
+            {mode === "expert" && (
+              <div className="flex items-center gap-1">
+                <GlossaryTip termKey="uValue" label="U-value" />
+                <GlossaryTip termKey="shgc" label="SHGC" />
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -426,65 +360,65 @@ export function StudioB2BPanel({
                 onChange={(e) => onChangeExtras({ ...extras, roof_type: e.target.value as EnvelopeExtras["roof_type"] })}
                 className="w-full min-h-[36px] px-2 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
               >
-                <option value="cool_roof_rcc">Cool Reflective RCC</option>
+                <option value="cool_roof_rcc">Cool Reflective Roof</option>
                 <option value="insulated_deck">Insulated Deck</option>
-                <option value="rcc_slab">Standard RCC Slab</option>
+                <option value="rcc_slab">Standard Concrete Slab</option>
               </select>
             </label>
 
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--ink-2)]">Floor Assembly</span>
+              <span className="text-[11px] text-[var(--ink-2)]">Floor Type</span>
               <select
                 value={extras.floor_type}
                 onChange={(e) => onChangeExtras({ ...extras, floor_type: e.target.value as EnvelopeExtras["floor_type"] })}
                 className="w-full min-h-[36px] px-2 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
               >
-                <option value="slab_on_grade">Slab on Grade</option>
-                <option value="raised_insulated">Raised Insulated</option>
+                <option value="slab_on_grade">Ground Concrete Slab</option>
+                <option value="raised_insulated">Raised Insulated Floor</option>
                 <option value="terrazzo">Terrazzo / Stone</option>
               </select>
             </label>
 
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--ink-2)]">Glazing Spec</span>
+              <span className="text-[11px] text-[var(--ink-2)]">Window Glass</span>
               <select
                 value={extras.glazing_type}
                 onChange={(e) => onChangeExtras({ ...extras, glazing_type: e.target.value as EnvelopeExtras["glazing_type"] })}
                 className="w-full min-h-[36px] px-2 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
               >
-                <option value="single_clear_6mm">6mm Clear (Baseline)</option>
-                <option value="double_low_e">Double Low-E</option>
-                <option value="tinted_solar">Solar Tinted</option>
+                <option value="single_clear_6mm">Single Clear Glass</option>
+                <option value="double_low_e">Double Heat-Block Glass</option>
+                <option value="tinted_solar">Tinted Solar Glass</option>
               </select>
             </label>
 
             <label className="space-y-1">
-              <span className="text-[11px] text-[var(--ink-2)]">Louvre System</span>
+              <span className="text-[11px] text-[var(--ink-2)]">Window Shade Style</span>
               <select
                 value={extras.louvre_type}
                 onChange={(e) => onChangeExtras({ ...extras, louvre_type: e.target.value as EnvelopeExtras["louvre_type"] })}
                 className="w-full min-h-[36px] px-2 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]"
               >
-                <option value="horizontal_overhang">Horizontal Overhang</option>
-                <option value="vertical_fins">Vertical Fins</option>
-                <option value="egg_crate">Egg-Crate Louvres</option>
-                <option value="none">No Louvres</option>
+                <option value="horizontal_overhang">Top Overhang (Chajja)</option>
+                <option value="vertical_fins">Side Fins</option>
+                <option value="egg_crate">Full Box Louvres</option>
+                <option value="none">No Shades</option>
               </select>
             </label>
           </div>
         </div>
 
-        {/* 3. Sun Path Controls + Save/Reset Variant */}
+        {/* 3. Sun Path & Save Variant */}
         <div className="p-4 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)]/40 space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1.5">
             <Sun className="w-3.5 h-3.5 text-[var(--warn)]" />
-            <span>3D Sun Path &amp; Variants</span>
+            <span>Sun Position &amp; Save Option</span>
           </h3>
 
           <div className="space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <label htmlFor="studio-sun-hour" className="text-[11px] text-[var(--ink-2)]">
-                Solar Time (06:00–18:00)
+                Time of Day
               </label>
               <span className="font-semibold tabular-nums">{extras.sun_hour}:00</span>
             </div>
@@ -517,14 +451,14 @@ export function StudioB2BPanel({
             </div>
           </div>
 
-          {activeProject && canEdit && (
+          {activeProject && canEdit ? (
             <form onSubmit={handleSaveVariantToProject} className="pt-2 border-t border-[var(--line)] space-y-2">
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={variantName}
                   onChange={(e) => setVariantName(e.target.value)}
-                  placeholder="Variant name (e.g. Cool Roof v2)"
+                  placeholder="Name this design option"
                   className="flex-1 min-h-[34px] px-2.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] text-xs text-[var(--ink)]"
                 />
                 <button
@@ -544,29 +478,35 @@ export function StudioB2BPanel({
                 <span>Reset to Project Baseline</span>
               </button>
             </form>
+          ) : (
+            <p className="pt-2 border-t border-[var(--line)] text-[11px] text-[var(--ink-2)]">
+              {!activeProject
+                ? "Pick a project above to save and compare design options."
+                : "Ask an Admin or Designer to save design options."}
+            </p>
           )}
         </div>
       </div>
 
-      {/* Saved Project Variants Comparison Table */}
+      {/* Saved Project Variants Comparison */}
       {activeProject && activeProject.variants.length > 0 && (
         <div className="pt-2 space-y-2">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-[var(--ink)] flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-[var(--primary)]" />
-              <span>Project Variants Comparison — {activeProject.name}</span>
+              <span>Saved Design Options — {activeProject.name}</span>
             </h3>
-            <span className="text-[11px] text-[var(--ink-2)]">{activeProject.variants.length} saved variants</span>
+            <span className="text-[11px] text-[var(--ink-2)]">{activeProject.variants.length} saved</span>
           </div>
 
           <div className="overflow-x-auto rounded-[8px] border border-[var(--line)]">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="bg-[var(--surface-2)] border-b border-[var(--line)] text-[var(--ink-2)]">
-                  <th className="py-2 px-3 font-semibold">Variant</th>
-                  <th className="py-2 px-3 font-semibold">Envelope</th>
-                  <th className="py-2 px-3 font-semibold text-right">Discomfort (O1 ML)</th>
-                  <th className="py-2 px-3 font-semibold text-right">Energy (O2)</th>
+                  <th className="py-2 px-3 font-semibold">Option</th>
+                  <th className="py-2 px-3 font-semibold">Summary</th>
+                  <th className="py-2 px-3 font-semibold text-right">Uncomfortable Time</th>
+                  <th className="py-2 px-3 font-semibold text-right">Cooling/Heating</th>
                   <th className="py-2 px-3 font-semibold text-right">Action</th>
                 </tr>
               </thead>
@@ -576,10 +516,10 @@ export function StudioB2BPanel({
                   return (
                     <tr key={v.id} className="hover:bg-[var(--surface-2)]/40">
                       <td className="py-2 px-3 font-semibold text-[var(--ink)]">
-                        {v.name} {v.isBaseline && <span className="text-[10px] text-[var(--ink-2)]">(Baseline)</span>}
+                        {v.name} {v.isBaseline && <span className="text-[10px] text-[var(--ink-2)]">(Starting design)</span>}
                       </td>
                       <td className="py-2 px-3 text-[var(--ink-2)]">
-                        R {v.design.roof_insulation_thickness}mm · W {v.design.wall_insulation_thickness}mm ({v.design.wall_mass_class}) · WWR {v.design.wwr}%
+                        Roof {v.design.roof_insulation_thickness}mm · Wall {v.design.wall_insulation_thickness}mm ({v.design.wall_mass_class}) · Windows {v.design.wwr}%
                       </td>
                       <td className="py-2 px-3 text-right tabular-nums font-semibold">{liveCheck.O1_ml.toFixed(1)}%</td>
                       <td className="py-2 px-3 text-right tabular-nums font-semibold">{liveCheck.O2.toFixed(1)} kWh/m²</td>
@@ -605,57 +545,12 @@ export function StudioB2BPanel({
         </div>
       )}
 
-      {/* Control -> Person 1 API Endpoint Map */}
-      <div className="pt-2 border-t border-[var(--line)]">
-        <button
-          type="button"
-          onClick={() => setShowApiMap((v) => !v)}
-          className="text-xs font-semibold text-[var(--ink)] hover:text-[var(--primary)] inline-flex items-center gap-1.5"
-        >
-          <Code2 className="w-4 h-4 text-[var(--primary)]" />
-          <span>
-            {showApiMap ? "Hide" : "Show"} Control → Person 1 API Endpoint Map ({CONTROL_API_MAP.length} endpoints)
-          </span>
-        </button>
-
-        {showApiMap && (
-          <div className="mt-3 overflow-x-auto rounded-[8px] border border-[var(--line)]">
-            <table className="w-full text-left border-collapse text-[11px]">
-              <thead>
-                <tr className="bg-[var(--surface-2)] border-b border-[var(--line)] text-[var(--ink-2)]">
-                  <th className="py-2 px-3 font-semibold">Studio / App Control</th>
-                  <th className="py-2 px-3 font-semibold">Person 1 API Endpoint</th>
-                  <th className="py-2 px-3 font-semibold">Request Fields</th>
-                  <th className="py-2 px-3 font-semibold">Response Fields</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--line)]">
-                {CONTROL_API_MAP.map((row) => (
-                  <tr key={row.endpoint} className="align-top">
-                    <td className="py-2 px-3 font-semibold text-[var(--ink)]">{row.controlGroup}</td>
-                    <td className="py-2 px-3 font-mono text-[var(--primary)]">
-                      {row.method} {row.endpoint}
-                    </td>
-                    <td className="py-2 px-3 font-mono text-[var(--ink-2)]">
-                      {row.requestFields.length > 0 ? row.requestFields.join(", ") : "—"}
-                    </td>
-                    <td className="py-2 px-3 font-mono text-[var(--ink-2)]">
-                      {row.responseFields.join(", ")}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
       {/* Searchable Material Catalog Dialog */}
       <Dialog
         open={matPickerOpen}
         onClose={() => setMatPickerOpen(false)}
-        title="Searchable Material Catalog"
-        description="Thermal conductivity, solar absorptance, embodied carbon (ICE), and CPWD DSR cost status."
+        title="Browse Building Materials"
+        description="Pick a material to apply its insulation, heat-blocking, or wall-mass properties."
         maxWidthClass="max-w-3xl"
       >
         <div className="space-y-4">
@@ -665,7 +560,7 @@ export function StudioB2BPanel({
               type="text"
               value={matSearch}
               onChange={(e) => setMatSearch(e.target.value)}
-              placeholder="Filter materials by name or category (brick, cool roof, EPS, glazing)..."
+              placeholder="Search materials (brick, cool roof, insulation, glass)..."
               className="w-full min-h-[40px] pl-9 pr-3 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] text-xs text-[var(--ink)]"
             />
           </div>
@@ -685,12 +580,14 @@ export function StudioB2BPanel({
                       {mat.category.replace(/_/g, " ")}
                     </span>
                   </div>
+                  {mode === "expert" && (
+                    <p className="text-[11px] text-[var(--ink-2)]">
+                      k = {mat.thermal_conductivity_w_mk ?? "N/A"} W/m·K · ρ = {mat.density_kg_m3 ?? "N/A"} kg/m³
+                      {mat.solar_absorptance != null ? ` · α = ${mat.solar_absorptance}` : ""}
+                    </p>
+                  )}
                   <p className="text-[11px] text-[var(--ink-2)]">
-                    k = {mat.thermal_conductivity_w_mk ?? "N/A"} W/m·K · ρ = {mat.density_kg_m3 ?? "N/A"} kg/m³
-                    {mat.solar_absorptance != null ? ` · α = ${mat.solar_absorptance}` : ""}
-                  </p>
-                  <p className="text-[11px] text-[var(--ink-2)]">
-                    Cost range: <span className="font-medium text-[var(--warn)]">Unpopulated in CPWD DSR (D-025)</span>
+                    Local cost rates: Coming soon
                   </p>
                 </div>
                 <button
@@ -698,7 +595,7 @@ export function StudioB2BPanel({
                   onClick={() => applyMaterialFromCatalog(mat.id)}
                   className="w-full py-1.5 rounded-[6px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold hover:opacity-90"
                 >
-                  Apply to Studio
+                  Use this material
                 </button>
               </div>
             ))}
@@ -708,7 +605,7 @@ export function StudioB2BPanel({
 
       {mode === "expert" && (
         <p className="text-[11px] text-[var(--ink-2)]">
-          Expert check: {GLOSSARY.thermalMass.technicalName} = <strong className="capitalize">{design.wall_mass_class}</strong> · Solar absorptance α = <strong>{design.roof_solar_absorptance.toFixed(2)}</strong>
+          Expert detail: {GLOSSARY.thermalMass.technicalName} = <strong className="capitalize">{design.wall_mass_class}</strong> · Solar absorptance α = <strong>{design.roof_solar_absorptance.toFixed(2)}</strong>
         </p>
       )}
     </section>

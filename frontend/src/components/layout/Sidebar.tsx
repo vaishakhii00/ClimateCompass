@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   FolderKanban,
@@ -19,15 +19,39 @@ import {
   Sparkles,
   Activity,
   Info,
-  RefreshCw,
   X,
   Building2,
+  ChevronDown,
+  ChevronUp,
+  LogOut,
+  LogIn,
 } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { t, company, activeRole, apiHealth, refreshApiHealth, sidebarOpen, setSidebarOpen } = useAppContext();
+  const router = useRouter();
+  const {
+    t,
+    mode,
+    toggleMode,
+    language,
+    company,
+    activeRole,
+    apiHealth,
+    sidebarOpen,
+    setSidebarOpen,
+    isAuthenticated,
+    currentUser,
+    logout,
+  } = useAppContext();
+  const [showResearch, setShowResearch] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    setSidebarOpen(false);
+    router.replace("/login");
+  };
 
   const workspaceNav = [
     { label: t.nav.dashboard, href: "/dashboard", icon: LayoutDashboard },
@@ -76,7 +100,7 @@ export function Sidebar() {
 
   const sidebarContent = (
     <div className="h-full flex flex-col justify-between p-4 gap-5 overflow-y-auto">
-      <div className="space-y-5">
+      <div className="space-y-4">
         {/* Active Company Card */}
         <div className="p-3 rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)]/70 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -94,75 +118,105 @@ export function Sidebar() {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-[var(--ink)] truncate">{company.companyName}</p>
-              <p className="text-[11px] text-[var(--ink-2)] truncate">
-                Role: <span className="font-semibold text-[var(--primary)]">{activeRole}</span>
-              </p>
+              <p className="text-[11px] text-[var(--ink-2)] truncate">{activeRole}</p>
             </div>
           </div>
           <Link
             href="/onboarding"
             onClick={() => setSidebarOpen(false)}
             className="text-[11px] font-semibold text-[var(--link)] hover:underline shrink-0"
-            title={t.topbar.onboardingBtn}
           >
             Setup
           </Link>
         </div>
 
-        {/* Workspace Group */}
-        <div className="space-y-1.5">
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-2)]">
-            {t.nav.workspaceGroup}
-          </p>
-          <nav className="space-y-1" aria-label="Workspace Navigation">
-            {renderLinks(workspaceNav)}
-          </nav>
+        {/* Mobile Mode Toggle */}
+        <div className="sm:hidden flex items-center justify-between p-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)]">
+          <span className="text-xs font-semibold text-[var(--ink)]">
+            {mode === "beginner" ? t.topbar.beginnerMode : t.topbar.expertMode}
+          </span>
+          <button
+            type="button"
+            onClick={toggleMode}
+            className="px-2.5 py-1 rounded-[6px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold"
+          >
+            Switch
+          </button>
         </div>
 
-        {/* Research & Climate Engine Group */}
-        <div className="space-y-1.5 pt-3 border-t border-[var(--line)]">
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-2)]">
-            {t.nav.researchGroup}
-          </p>
-          <nav className="space-y-1" aria-label="Research Engine Navigation">
-            {renderLinks(researchNav)}
-          </nav>
+        {/* Primary 8 Workspace Links */}
+        <nav className="space-y-1" aria-label="Workspace Navigation">
+          {renderLinks(workspaceNav)}
+        </nav>
+
+        {/* Collapsible Tools & Research */}
+        <div className="pt-3 border-t border-[var(--line)] space-y-1.5">
+          <button
+            type="button"
+            onClick={() => setShowResearch((v) => !v)}
+            aria-expanded={showResearch}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
+          >
+            <span>More tools &amp; research</span>
+            {showResearch ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </button>
+
+          {showResearch && (
+            <nav className="space-y-1" aria-label="Climate Tools and Research">
+              {renderLinks(researchNav)}
+            </nav>
+          )}
         </div>
       </div>
 
-      {/* Live API Status Footer */}
-      <div className="p-3 rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)]/60 space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]">
+      {/* Bottom Status & Account Session */}
+      <div className="space-y-2">
+        <div className="px-3 py-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)]/50 flex items-center justify-between text-[11px] text-[var(--ink-2)]">
+          <span className="inline-flex items-center gap-1.5 font-medium">
             <span
               className={`w-2 h-2 rounded-full ${
                 apiHealth.reachable ? "bg-[var(--good)]" : "bg-[var(--warn)]"
               }`}
             />
-            {apiHealth.reachable ? t.topbar.apiConnected : t.topbar.apiOffline}
+            {apiHealth.reachable ? "Engine online" : "Offline mode"}
           </span>
-          <button
-            type="button"
-            onClick={() => refreshApiHealth()}
-            className="p-1.5 rounded-[6px] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
-            title={t.topbar.retryApi}
-            aria-label={t.topbar.retryApi}
-          >
-            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
+          <Link href="/settings" onClick={() => setSidebarOpen(false)} className="text-[var(--link)] hover:underline">
+            Details
+          </Link>
         </div>
-        <p className="text-[11px] text-[var(--ink-2)] leading-snug">
-          {apiHealth.reachable
-            ? `${apiHealth.cachedArtifactsCount} SHA-256 artifacts loaded (FastAPI v${apiHealth.version})`
-            : "Using deterministic precomputed fallback JSON until Person 1 API (:8000) is reachable."}
-        </p>
+
+        {isAuthenticated && currentUser ? (
+          <div className="p-2.5 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)]/70 flex items-center justify-between gap-2 text-xs">
+            <div className="min-w-0">
+              <p className="font-semibold text-[var(--ink)] truncate">{currentUser.name}</p>
+              <p className="text-[11px] text-[var(--ink-2)] truncate">{currentUser.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Log out"
+              className="px-2.5 py-1.5 rounded-[6px] border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--bad)] hover:text-[var(--bad)] text-[11px] font-semibold inline-flex items-center gap-1 shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{language === "hi" ? "लॉग आउट" : "Log out"}</span>
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            onClick={() => setSidebarOpen(false)}
+            className="w-full min-h-[38px] px-3 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90"
+          >
+            <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{language === "hi" ? "स्टूडियो में लॉग इन करें" : "Log in to workspace"}</span>
+          </Link>
+        )}
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside
         aria-label="Primary Workspace Sidebar"
         className="hidden lg:block w-64 shrink-0 border-r border-[var(--line)] bg-[var(--surface)] sticky top-16 h-[calc(100vh-64px)]"
@@ -170,7 +224,6 @@ export function Sidebar() {
         {sidebarContent}
       </aside>
 
-      {/* Mobile / Tablet Slide-over Sidebar */}
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden"
@@ -185,7 +238,7 @@ export function Sidebar() {
           />
           <div className="fixed top-0 left-0 bottom-0 w-72 bg-[var(--surface)] border-r border-[var(--line)] shadow-xl z-10 flex flex-col">
             <div className="flex items-center justify-between px-4 h-16 border-b border-[var(--line)]">
-              <span className="font-bold text-sm text-[var(--ink)]">ClimateCompass B2B</span>
+              <span className="font-bold text-sm text-[var(--ink)]">ClimateCompass</span>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}

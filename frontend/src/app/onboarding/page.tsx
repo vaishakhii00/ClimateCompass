@@ -65,6 +65,11 @@ export default function OnboardingPage() {
 
   const handleCompleteOnboarding = (e: React.FormEvent) => {
     e.preventDefault();
+    if (firstProjName.trim().length > 0 && firstProjName.trim().length < 3) {
+      setErrorMsg("Project name must be at least 3 characters, or leave it blank to skip.");
+      return;
+    }
+    setErrorMsg(null);
     updateCompany({
       companyName: companyName.trim(),
       tagline: tagline.trim() || "Climate-Responsive Design Studio",
@@ -155,14 +160,14 @@ export default function OnboardingPage() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]">
-            Workspace Onboarding · Step {step} of 3
+            Getting Started · Step {step} of 3
           </p>
           <h1 className="text-2xl font-semibold text-[var(--ink)] mt-1">
-            Set up your ClimateCompass Studio
+            Set up your ClimateCompass workspace
           </h1>
         </div>
         <Link href="/dashboard" className="text-xs font-semibold text-[var(--link)] hover:underline">
-          Skip to Dashboard
+          Skip setup for now
         </Link>
       </div>
 
@@ -444,7 +449,7 @@ export default function OnboardingPage() {
                 className="px-5 py-2.5 rounded-[8px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                <span>Finish Setup</span>
+                <span>Create workspace &amp; open project</span>
               </button>
             </div>
           </div>

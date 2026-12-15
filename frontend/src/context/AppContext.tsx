@@ -26,6 +26,13 @@ import {
   saveTeamMembers,
 } from "@/lib/api/mock_b2b";
 
+import {
+  AuthSession,
+  AuthUser,
+  clearAuthSession,
+  loadActiveSession,
+} from "@/lib/auth/authService";
+
 interface AppContextValue {
   mode: ExperienceMode;
   setMode: (mode: ExperienceMode) => void;
@@ -49,6 +56,11 @@ interface AppContextValue {
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
   hydrated: boolean;
+  authSession: AuthSession | null;
+  currentUser: AuthUser | null;
+  isAuthenticated: boolean;
+  setAuthSession: (session: AuthSession | null) => void;
+  logout: () => void;
 }
 
 const DEFAULT_HEALTH: ApiHealthInfo = {
@@ -74,6 +86,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [apiHealth, setApiHealth] = useState<ApiHealthInfo>(DEFAULT_HEALTH);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [hydrated, setHydrated] = useState<boolean>(false);
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
 
   const refreshApiHealth = useCallback(async () => {
     const info = await checkBackendHealth();
@@ -99,6 +112,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setTeam(loadTeamMembers());
       setActiveRoleState(loadActiveRole());
       setBilling(loadBillingState());
+      setAuthSession(loadActiveSession());
       setHydrated(true);
     }, 0);
 
@@ -149,6 +163,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setBilling(saveBillingState(next));
   }, []);
 
+  const logout = useCallback(() => {
+    clearAuthSession();
+    setAuthSession(null);
+  }, []);
+
   return (
     <AppContext.Provider
       value={{
@@ -174,6 +193,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         sidebarOpen,
         setSidebarOpen,
         hydrated,
+        authSession,
+        currentUser: authSession?.user || null,
+        isAuthenticated: Boolean(authSession),
+        setAuthSession,
+        logout,
       }}
     >
       {children}

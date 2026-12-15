@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   Plus,
   Search,
@@ -39,7 +40,8 @@ const STATUS_BADGE: Record<ProjectStatus, string> = {
   Archived: "bg-[var(--warn)]/10 text-[var(--warn)] border-[var(--warn)]/30",
 };
 
-export default function ProjectsPage() {
+function ProjectsContent() {
+  const searchParams = useSearchParams();
   const { projects, updateProjects, team, activeRole, language, t, hydrated } = useAppContext();
 
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
@@ -68,6 +70,24 @@ export default function ProjectsPage() {
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
 
   const canEdit = activeRole === "Admin" || activeRole === "Designer";
+
+  useEffect(() => {
+    if (searchParams?.get("create") === "1" && canEdit) {
+      const t = setTimeout(() => {
+        setEditingId(null);
+        setFormName("");
+        setFormClient("");
+        setFormCity("Jodhpur");
+        setFormTemplate("house");
+        setFormStatus("Draft");
+        setFormNotes("");
+        setFormSharedWith([team[0]?.name || "Aarav Mehta"]);
+        setFormError(null);
+        setFormOpen(true);
+      }, 0);
+      return () => clearTimeout(t);
+    }
+  }, [searchParams, canEdit, team]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -132,11 +152,19 @@ export default function ProjectsPage() {
   const handleSaveProject = (e: React.FormEvent) => {
     e.preventDefault();
     if (formName.trim().length < 3) {
-      setFormError(language === "hi" ? "प्रोजेक्ट का नाम कम से कम 3 अक्षरों का होना चाहिए।" : "Project name must be at least 3 characters.");
+      setFormError(
+        language === "hi"
+          ? "अपने प्रोजेक्ट के लिए कम से कम 3 अक्षरों का छोटा नाम लिखें।"
+          : "Give your project a short name (at least 3 letters)."
+      );
       return;
     }
     if (formClient.trim().length < 2) {
-      setFormError(language === "hi" ? "क्लाइंट का नाम दर्ज करें।" : "Client or organization name is required.");
+      setFormError(
+        language === "hi"
+          ? "कृपया बताएं कि यह डिज़ाइन किस क्लाइंट या संस्था के लिए है।"
+          : "Please enter who this building is for (your client or company)."
+      );
       return;
     }
 
@@ -353,12 +381,12 @@ export default function ProjectsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
-            {language === "hi" ? "प्रोजेक्ट प्रबंधन" : "Project Workspace"}
+            {language === "hi" ? "आपके प्रोजेक्ट्स" : "Your Building Projects"}
           </h1>
           <p className="text-sm text-[var(--ink-2)]">
             {language === "hi"
-              ? "टेम्पलेट्स, संस्करण इतिहास, और साइड-बाई-साइड प्रोजेक्ट तुलना प्रबंधित करें।"
-              : "Create from typology templates, track versions, and compare building designs side by side."}
+              ? "तैयार टेम्पलेट से शुरू करें, बदलाव सहेजें और डिज़ाइनों की तुलना करें।"
+              : "Start from a ready building template, save versions, and compare options side by side."}
           </p>
         </div>
 
@@ -656,6 +684,18 @@ export default function ProjectsPage() {
                       </td>
                       <td className="py-3 px-3 text-right tabular-nums">v{proj.versions.length}</td>
                       <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                        <Link
+                          href={`/evaluate?project=${encodeURIComponent(proj.id)}&city=${encodeURIComponent(proj.city)}`}
+                          className="text-[var(--primary)] font-semibold hover:underline"
+                        >
+                          Studio
+                        </Link>
+                        <Link
+                          href={`/reports?project=${encodeURIComponent(proj.id)}`}
+                          className="text-[var(--ink)] font-semibold hover:underline"
+                        >
+                          Report
+                        </Link>
                         <button
                           type="button"
                           onClick={() => toggleCompareSelection(proj.id)}
@@ -671,13 +711,29 @@ export default function ProjectsPage() {
                           History
                         </button>
                         {canEdit && (
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(proj)}
-                            className="text-[var(--bad)] font-semibold hover:underline"
-                          >
-                            Delete
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(proj)}
+                              className="text-[var(--ink)] font-semibold hover:underline"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDuplicate(proj)}
+                              className="text-[var(--ink-2)] hover:text-[var(--ink)] font-semibold"
+                            >
+                              Duplicate
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(proj)}
+                              className="text-[var(--bad)] font-semibold hover:underline"
+                            >
+                              Delete
+                            </button>
+                          </>
                         )}
                       </td>
                     </tr>
@@ -859,13 +915,19 @@ export default function ProjectsPage() {
               onClick={() => setFormOpen(false)}
               className="px-4 py-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] text-xs font-semibold text-[var(--ink)]"
             >
-              Cancel
+              {language === "hi" ? "रद्द करें" : "Cancel"}
             </button>
             <button
               type="submit"
               className="px-4 py-2 rounded-[8px] bg-[var(--primary)] text-[var(--primary-contrast)] text-xs font-semibold"
             >
-              {editingId ? "Save Changes" : "Create Project"}
+              {editingId
+                ? language === "hi"
+                  ? "बदलाव सहेजें"
+                  : "Save project updates"
+                : language === "hi"
+                  ? "प्रोजेक्ट बनाएं"
+                  : "Save & start project"}
             </button>
           </div>
         </form>
@@ -875,12 +937,24 @@ export default function ProjectsPage() {
       <Dialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
-        title="Confirm Project Deletion"
-        description="This action permanently removes the project and its saved design snapshots from this workspace."
+        title={language === "hi" ? "प्रोजेक्ट हटाएं?" : "Delete this project?"}
+        description={
+          language === "hi"
+            ? "इससे आपका प्रोजेक्ट और इसके सहेजे गए डिज़ाइन इस कार्यक्षेत्र से हमेशा के लिए हट जाएंगे।"
+            : "This permanently removes your project and all saved design versions from your workspace."
+        }
       >
         <div className="space-y-4">
           <p className="text-sm text-[var(--ink)]">
-            Are you sure you want to delete <span className="font-semibold">{deleteTarget?.name}</span>?
+            {language === "hi" ? (
+              <>
+                क्या आप वाकई <span className="font-semibold">{deleteTarget?.name}</span> को हटाना चाहते हैं?
+              </>
+            ) : (
+              <>
+                Remove <span className="font-semibold">{deleteTarget?.name}</span> from your workspace? You can't undo this step.
+              </>
+            )}
           </p>
           <div className="flex justify-end gap-2">
             <button
@@ -888,14 +962,14 @@ export default function ProjectsPage() {
               onClick={() => setDeleteTarget(null)}
               className="px-4 py-2 rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] text-xs font-semibold"
             >
-              Cancel
+              {language === "hi" ? "नहीं, रखें" : "Keep project"}
             </button>
             <button
               type="button"
               onClick={confirmDelete}
               className="px-4 py-2 rounded-[8px] bg-[var(--bad)] text-white text-xs font-semibold"
             >
-              Delete Project
+              {language === "hi" ? "हां, हटाएं" : "Yes, delete project"}
             </button>
           </div>
         </div>
@@ -995,5 +1069,13 @@ export default function ProjectsPage() {
         })()}
       </Dialog>
     </div>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense fallback={<TableRowsSkeleton rows={4} />}>
+      <ProjectsContent />
+    </Suspense>
   );
 }
